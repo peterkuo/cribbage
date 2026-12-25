@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-felt="pine">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1e8">
+  <meta name="description" content="Cribbage Classic — 2-player 121-hole pegging card game with pure SVG cribbage board, exact 46-card discard AI (Lv.1–6), Muggins &amp; 5-card variants, 4×13 tracker, 10 classic puzzles, Mental Poker SRA P2P with SHA-256 commit-reveal, and offline HTML.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cribbage Classic">
+  <meta property="og:description" content="Play classic 2-player Cribbage with a Muji wooden 121-hole SVG board, exact 46-card cut AI, Pegging &amp; Show breakdowns, 10 puzzles, and zero-trust P2P.">
+  <title>Cribbage Classic</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./poker-cards.js"></script>
+  <script defer src="./mental-poker.js"></script>
+  <script defer src="./p2p-net.js"></script>
+  <script defer src="./cribbage-core.js"></script>
+  <script defer src="./cribbage-ai.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-row">
+        <h1 id="appTitle" class="app-title" data-text="appTitle">Cribbage Classic</h1>
+        <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
+        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+      </div>
+      <div class="top-controls">
+        <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
+        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l5 5-5 5"/>
+            <path d="M4 19v-3a6 6 0 0 1 6-6h10"/>
+          </svg>
+        </button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog" title="Help">?</button>
+      </div>
+    </header>
+
+    <!-- Main Dual-Pane Workspace (Desktop single-page; Mobile 4-tab full-screen) -->
+    <main id="workspace" class="workspace" data-tab="table">
+      <!-- Left Column: Felt Card Table -->
+      <section class="pane-table" aria-label="Card table">
+        <div class="table-felt">
+          <!-- Meta Strip -->
+          <div class="table-meta-bar">
+            <span id="ruleTag" class="rule-tag">6-Card · 121</span>
+            <span id="roundTag" class="round-tag">R1</span>
+            <span id="phaseTag" class="phase-tag active">Discard</span>
+            <span id="cryptoBadge" class="crypto-badge" hidden></span>
+            <span id="hostAiBadge" class="host-ai-badge" hidden></span>
+          </div>
+
+          <!-- Pure SVG Wooden 121-Hole Cribbage Board -->
+          <div id="cribBoardWrap" class="crib-board-wrap" aria-label="Cribbage scoring board"></div>
+
+          <!-- Opponent Seat Bar (North = Seat 1) -->
+          <div class="opp-row">
+            <div id="seat1Chip" class="seat-chip">
+              <span class="player-dot p1" aria-hidden="true"></span>
+              <span id="seat1Name" class="seat-name">North</span>
+              <span id="seat1Role" class="seat-role">AI</span>
+              <span id="seat1Tag" class="seat-tag" hidden>DLR</span>
+              <span id="seat1Count" class="seat-count" dir="ltr">6</span>
+            </div>
+            <div id="seat1Backs" class="seat-backs" aria-hidden="true"></div>
+          </div>
+
+          <!-- Puzzle Goal Banner -->
+          <div id="puzzleBanner" class="puzzle-banner" hidden>
+            <span id="puzzleTitle"></span>
+            <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+          </div>
+
+          <!-- Center Arena -->
+          <div class="center-arena">
+            <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Discard 2 cards to the Crib</div>
+
+            <div id="arenaGrid" class="arena-grid">
+              <!-- Starter Cut Card -->
+              <div class="starter-box">
+                <span class="box-label" data-text="starterLabel">Starter</span>
+                <div id="starterSlot" class="starter-slot"></div>
+              </div>
+
+              <!-- Pegging Sequence (0..31) -->
+              <div class="peg-zone">
+                <div class="peg-count-row">
+                  <span class="peg-count-label" data-text="countLabel">Count</span>
+                  <span id="pegCountNum" class="peg-count-num" dir="ltr">0</span>
+                  <span class="peg-count-cap" dir="ltr">/ 31</span>
+                </div>
+                <div id="pegCardsRow" class="peg-cards-row" aria-label="Pegging cards"></div>
+              </div>
+
+              <!-- Dealer Crib -->
+              <div class="crib-box">
+                <span id="cribOwnerLabel" class="box-label">Crib</span>
+                <div id="cribStack" class="crib-stack"></div>
+                <span id="cribCountBadge" class="crib-count-badge" dir="ltr">0/4</span>
+              </div>
+            </div>
+
+            <!-- Show Breakdown & Optional Muggins Claim Panel -->
+            <div id="showPanel" class="show-panel" hidden>
+              <div class="show-head">
+                <strong id="showStageLabel">Show</strong>
+                <span id="showScoreBadge" dir="ltr">0 pts</span>
+              </div>
+              <div id="showCardsRow" class="show-cards-row"></div>
+              <div id="showBreakdown" class="show-breakdown"></div>
+              <div id="mugginsRow" class="muggins-row" hidden>
+                <button id="mugMinusBtn" type="button" class="muggins-btn" aria-label="Minus 1">−1</button>
+                <input id="mugInput" type="number" class="muggins-input" min="0" max="29" value="0" aria-label="Claimed score">
+                <button id="mugPlusBtn" type="button" class="muggins-btn" aria-label="Plus 1">+1</button>
+                <button id="mugPlus2Btn" type="button" class="muggins-btn" aria-label="Plus 2">+2</button>
+                <button id="mugClaimBtn" type="button" class="act-btn primary" data-text="claimScoreBtn">Claim</button>
+              </div>
+            </div>
+
+            <div id="mobileEvalBar" class="mobile-eval-bar" hidden></div>
+          </div>
+
+          <!-- Active Player Hand Zone (South = Seat 0) -->
+          <div class="self-zone">
+            <div class="self-meta">
+              <div id="seat0Chip" class="seat-chip">
+                <span class="player-dot p0" aria-hidden="true"></span>
+                <span id="seat0Name" class="seat-name">South</span>
+                <span id="seat0Role" class="seat-role">Human</span>
+                <span id="seat0Tag" class="seat-tag" hidden>DLR</span>
+                <span id="seat0Count" class="seat-count" dir="ltr">6</span>
+              </div>
+              <span id="phaseHint" class="combo-preview" aria-live="polite"></span>
+            </div>
+
+            <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
+
+            <div class="hand-actions">
+              <button id="actionBtn" type="button" class="act-btn primary" data-text="discardBtn">Discard</button>
+              <button id="goBtn" type="button" class="act-btn go-btn" data-text="goBtn" hidden>Go!</button>
+              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
+              <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
+              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
+            </div>
+
+            <!-- Compact Mobile Quick Strip -->
+            <div class="mobile-quick-strip" aria-label="Quick controls">
+              <button id="mqUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
+              <button id="mqEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
+              <button id="mqNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
+              <button id="mqModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
+            </div>
+          </div>
+
+          <!-- Round / Match Over Overlay -->
+          <div id="roundResult" class="round-result" hidden>
+            <div class="result-card">
+              <h2 id="resultHeadline" class="result-title">Round Complete</h2>
+              <span id="skunkBadge" class="skunk-pill" hidden></span>
+              <p id="resultSub" class="result-sub"></p>
+              <div id="resultCrypto" class="result-crypto" hidden></div>
+              <div id="resultScores" class="result-scores"></div>
+              <div id="showdownDetails" class="showdown-list"></div>
+              <div class="result-actions">
+                <button id="resultNextBtn" type="button" class="act-btn primary" data-text="nextRound">Next Round</button>
+                <button id="resultReplayBtn" type="button" class="act-btn" data-text="reviewReplay">Review</button>
+                <button id="resultShareBtn" type="button" class="act-btn" data-text="share">Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Controls, Scoreboard, Side Tabs -->
+      <aside id="paneSide" class="pane-side" data-side-tab="tracker">
+        <div class="side-toolbar">
+          <div class="undo-group">
+            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
+            <span class="undo-sep" aria-hidden="true">│</span>
+            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
+          </div>
+          <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
+          <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
+        </div>
+
+        <section class="side-card panel-score" aria-label="Scoreboard">
+          <div class="card-head">
+            <h2 data-text="scoreboard">Scoreboard</h2>
+            <div class="head-actions">
+              <span id="targetScoreTag" class="target-tag" dir="ltr">First to 121</span>
+              <button id="resetScoreBtn" type="button" class="mini-btn" data-text="resetScores">Reset</button>
+            </div>
+          </div>
+          <div id="scoreboardGrid" class="sb-grid"></div>
+          <div id="scoreScopeNote" class="score-scope-note"></div>
+        </section>
+
+        <div class="side-tabs" role="tablist" aria-label="Assistant panels">
+          <button id="sideTabTracker" type="button" class="side-tab-btn active" role="tab" aria-selected="true" data-side-target="tracker" data-text="tabTracker">Tracker</button>
+          <button id="sideTabRecord" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="record" data-text="tabRecord">Record</button>
+          <button id="sideTabEval" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="eval" data-text="tabEval">Eval</button>
+        </div>
+
+        <!-- 4x13 Card Tracker -->
+        <section class="side-card panel-tracker" aria-label="Card tracker">
+          <div class="card-head">
+            <h2 data-text="trackerTitle">4×13 Card Tracker</h2>
+          </div>
+          <div id="trackerStats" class="tracker-stats"></div>
+          <div id="deckMatrix" class="deck-matrix" dir="ltr" aria-label="52-card status matrix"></div>
+          <div class="tracker-legend">
+            <span><i class="tl-dot" style="background:#cfe8d9"></i><span data-text="legendMine">Hand</span></span>
+            <span><i class="tl-dot" style="background:#f2dfb3"></i><span data-text="legendCrib">My Crib</span></span>
+            <span><i class="tl-dot" style="background:#d4a238"></i><span data-text="legendStarter">Starter</span></span>
+            <span><i class="tl-dot" style="background:#dceee4"></i><span data-text="legendP0">S</span></span>
+            <span><i class="tl-dot" style="background:#f4dcd7"></i><span data-text="legendP1">N</span></span>
+          </div>
+        </section>
+
+        <!-- Record & Puzzles -->
+        <section class="side-card panel-record" aria-label="Game record">
+          <div class="card-head">
+            <h2 data-text="recordTitle">Play Record</h2>
+            <div class="record-actions">
+              <button id="ioBtn" type="button" class="mini-btn" data-text="recordIO">Import / Export</button>
+              <button id="puzzleOpenBtn" type="button" class="mini-btn" data-text="puzzlesBtn">Puzzles (10)</button>
+            </div>
+          </div>
+          <ol id="recordList" class="record-list"></ol>
+        </section>
+
+        <!-- Live Evaluator -->
+        <section class="side-card panel-eval" aria-label="Evaluation">
+          <div class="card-head">
+            <h2 data-text="evalTitle">◎ Evaluation</h2>
+            <span id="evalStatusTag" class="target-tag"></span>
+          </div>
+          <div id="evalBody" class="eval-box"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Mobile Bottom 4 Lightweight Tabs -->
+    <nav class="mobile-nav" aria-label="Mobile sections">
+      <button id="tabTable" type="button" class="mob-tab active" data-mob-tab="table" data-text="tabTable">Table</button>
+      <button id="tabTracker" type="button" class="mob-tab" data-mob-tab="tracker" data-text="tabTracker">Tracker</button>
+      <button id="tabRecord" type="button" class="mob-tab" data-mob-tab="record" data-text="tabRecord">Record</button>
+      <button id="tabEval" type="button" class="mob-tab" data-mob-tab="eval" data-text="tabEval">Eval</button>
+    </nav>
+  </div>
+
+  <!-- Pass & Play Privacy Curtain -->
+  <div id="privacyCurtain" class="privacy-curtain" hidden>
+    <h2 id="curtainTitle">Pass to Player 2</h2>
+    <p data-text="curtainHint">Tap below to reveal your hand privately.</p>
+    <button id="curtainRevealBtn" type="button" class="act-btn primary" data-text="curtainReveal">Reveal Hand</button>
+  </div>
+
+  <!-- Mode & Rules Dialog -->
+  <dialog id="modeDialog" class="app-dialog" aria-labelledby="modeDlgTitle">
+    <div class="dlg-head">
+      <h2 id="modeDlgTitle" data-text="modeDlgTitle">Mode &amp; Rules</h2>
+      <button type="button" class="icon-btn dlg-close" data-close="modeDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <div class="form-col">
+        <strong data-text="gameModeLabel">Game Mode</strong>
+        <div id="modeSegRow" class="seg-row">
+          <button type="button" class="seg-btn active" data-mode="solo" data-text="modeSolo">Solo vs AI</button>
+          <button type="button" class="seg-btn" data-mode="local" data-text="modeLocal">Pass &amp; Play</button>
+          <button type="button" class="seg-btn" data-mode="p2p" data-text="modeP2P">Online P2P</button>
+        </div>
+      </div>
+
+      <div id="p2pPanel" class="form-col" hidden>
+        <div class="form-row">
+          <label for="p2pTransportSelect" data-text="p2pTransportLabel">Transport</label>
+          <select id="p2pTransportSelect" class="ctrl-select">
+            <option value="webrtc">WebRTC (Online)</option>
+            <option value="local">Local Multi-Tab</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <button id="createRoomBtn" type="button" class="dlg-btn primary" data-text="createRoom">Create Room</button>
+          <input id="joinRoomInput" type="text" class="text-input" maxlength="4" style="max-width:110px;text-transform:uppercase" placeholder="ABCD" aria-label="Room code">
+          <button id="joinRoomBtn" type="button" class="dlg-btn" data-text="joinRoom">Join</button>
+          <button id="spectateRoomBtn" type="button" class="dlg-btn" data-text="spectateRoom">Watch</button>
+        </div>
+        <div id="p2pRoomInfo" class="score-scope-note"></div>
+      </div>
+
+      <div class="form-row">
+        <label for="ruleTargetSelect" data-text="ruleTargetLabel">Target Score</label>
+        <select id="ruleTargetSelect" class="ctrl-select">
+          <option value="121">121 pts (Standard)</option>
+          <option value="61">61 pts (Quick)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="ruleVariantSelect" data-text="ruleVariantLabel">Variant</label>
+        <select id="ruleVariantSelect" class="ctrl-select">
+          <option value="six">6-Card (discard 2)</option>
+          <option value="five">5-Card (discard 1)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="ruleMugginsCheck" data-text="ruleMugginsLabel">Muggins (manual score &amp; steal)</label>
+        <input id="ruleMugginsCheck" type="checkbox">
+      </div>
+      <div class="form-row">
+        <label for="ruleSkunkCheck" data-text="ruleSkunkLabel">Skunk &amp; Double Skunk badges</label>
+        <input id="ruleSkunkCheck" type="checkbox" checked>
+      </div>
+      <div class="form-row">
+        <label for="feltSelect" data-text="feltLabel">Table Felt</label>
+        <select id="feltSelect" class="ctrl-select">
+          <option value="pine">Pine Green</option>
+          <option value="linen">Warm Linen</option>
+          <option value="navy">Deep Navy</option>
+          <option value="dark">Eye-Care Dark</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="fourColorCheck" data-text="fourColorLabel">Four-color suits</label>
+        <input id="fourColorCheck" type="checkbox">
+      </div>
+      <div class="form-row">
+        <label for="multiEvalCheck" data-text="multiEvalLabel">Allow ◎ Eval in multiplayer</label>
+        <input id="multiEvalCheck" type="checkbox">
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button id="leaveRoomBtn" type="button" class="dlg-btn" hidden data-text="leaveRoom">Leave Room (AI Takeover)</button>
+      <button id="modeApplyBtn" type="button" class="dlg-btn primary" data-text="applyStart">Apply &amp; Start</button>
+    </div>
+  </dialog>
+
+  <!-- Share Dialog with QR SVG -->
+  <dialog id="shareDialog" class="app-dialog" aria-labelledby="shareDlgTitle">
+    <div class="dlg-head">
+      <h2 id="shareDlgTitle" data-text="shareDlgTitle">Share Game</h2>
+      <button type="button" class="icon-btn dlg-close" data-close="shareDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <div id="shareQrBox" class="qr-box"></div>
+      <p id="shareSummaryText"></p>
+      <input id="shareUrlInput" type="text" class="text-input" readonly aria-label="Share URL">
+    </div>
+    <div class="dlg-foot">
+      <button id="copyShareUrlBtn" type="button" class="dlg-btn primary" data-text="copyLink">Copy Link</button>
+      <button id="copyRecordBtn" type="button" class="dlg-btn" data-text="copyRecord">Copy Record</button>
+    </div>
+  </dialog>
+
+  <!-- Import / Export Record Dialog -->
+  <dialog id="ioDialog" class="app-dialog" aria-labelledby="ioDlgTitle">
+    <div class="dlg-head">
+      <h2 id="ioDlgTitle" data-text="ioDlgTitle">Record Import / Export</h2>
+      <button type="button" class="icon-btn dlg-close" data-close="ioDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <p data-text="ioHint">Copy or download CRIBBAGE-RECORD v1, or paste a record below to restore.</p>
+      <textarea id="ioTextarea" class="io-area" spellcheck="false" aria-label="CRIBBAGE-RECORD v1"></textarea>
+    </div>
+    <div class="dlg-foot">
+      <button id="ioDownloadBtn" type="button" class="dlg-btn" data-text="downloadTxt">Download .txt</button>
+      <button id="ioCopyBtn" type="button" class="dlg-btn" data-text="copyRecord">Copy Record</button>
+      <button id="ioImportBtn" type="button" class="dlg-btn primary" data-text="restoreBtn">Restore</button>
+    </div>
+  </dialog>
+
+  <!-- 10 Classic Puzzles Dialog -->
+  <dialog id="puzzleDialog" class="app-dialog" aria-labelledby="puzzleDlgTitle">
+    <div class="dlg-head">
+      <h2 id="puzzleDlgTitle" data-text="puzzlesDlgTitle">Classic Cribbage Puzzles (10)</h2>
+      <button type="button" class="icon-btn dlg-close" data-close="puzzleDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <div id="puzzleList" class="puzzle-list"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="dlg-btn dlg-close" data-close="puzzleDialog" data-text="close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Help Dialog (R034, R042, offline HTML, Version History) -->
+  <dialog id="helpDialog" class="app-dialog" aria-labelledby="guide">
+    <div class="dlg-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button type="button" class="icon-btn dlg-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <section class="help-section">
+        <p data-text="helpRules1"></p>
+        <p data-text="helpRules2"></p>
+        <p data-text="helpRules3"></p>
+        <p data-text="helpRules4"></p>
+      </section>
+      <section class="help-section">
+        <p data-text="installApple"></p>
+        <p data-text="installAndroid"></p>
+      </section>
+      <section class="help-section">
+        <!-- web:install -->
+        <button id="update" type="button" hidden data-text="checkUpdate">Check for updates and install</button>
+        <p data-text="browserUpdates">Your browser checks for updates when you open this page.</p>
+        <p id="updateStatus" role="status" aria-live="polite"></p>
+        <a id="offline" href="./offline.html" download="cribbage.html" data-text="download">Download offline HTML</a>
+        <p data-text="downloadHelp">Save the current version as an offline HTML file.</p>
+        <details id="versions">
+          <summary><span data-text="pastTitle">Version history</span> (<span id="activeVersion" dir="ltr">v001</span>)</summary>
+          <p data-text="pastHint"></p>
+          <p id="versionNotice" hidden></p>
+          <ul id="pastVersions" class="past-list"></ul>
+          <button id="allVersions" type="button" class="dlg-btn" hidden data-text="pastAll">Show all versions</button>
+        </details>
+        <!-- /web:install -->
+      </section>
+      <section class="help-section">
+        <p data-text="author"></p>
+        <p><a href="./LICENSE" dir="ltr">MIT License</a></p>
+        <a class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+      </section>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" class="dlg-btn dlg-close" data-close="helpDialog" data-text="close">Close</button>
+    </footer>
+  </dialog>
+
+  <!-- Undo Request Confirmation Dialog (Human vs Human) -->
+  <dialog id="undoReqDialog" class="app-dialog" aria-labelledby="undoReqTitle">
+    <div class="dlg-head">
+      <h2 id="undoReqTitle" data-text="undoReqTitle">Undo Request</h2>
+    </div>
+    <div class="dlg-body">
+      <p id="undoReqMsg"></p>
+    </div>
+    <div class="dlg-foot">
+      <button id="undoRejectBtn" type="button" class="dlg-btn" data-text="reject">Decline</button>
+      <button id="undoAcceptBtn" type="button" class="dlg-btn primary" data-text="accept">Accept</button>
+    </div>
+  </dialog>
+
+  <!-- Top-layer manual Toast -->
+  <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>

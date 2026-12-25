@@ -1,0 +1,72 @@
+# 專案交接 — cribbage（克里比奇）
+
+## 目標與使用情境
+撲克牌類家族第 16 款作品：歐美長青 2 人經典 121 洞計分板撲克「克里比奇（Cribbage Classic）」。支援單人對電腦（Lv.1–6）、同機傳玩（全螢幕防偷窺遮罩）與線上 P2P（4 碼房號＋QR＋最多 8 人唯讀觀戰）。純休閒免費娛樂、零賭博邊界。
+
+## 使用者已確認的偏好、專案例外及原因
+- 依使用者指示與 GitHub 建倉冷卻策略：**直接實作獨立專案並完成全部 6 道品質驗收、本機 Git 初始提交；暫緩執行 `gh repo create`**，待全部 20 款完成後統一補發布並同步 `webApps`。
+- 5 張牌變體依使用者指定實作為：**每人發 5 張、各棄 1 張進 Crib（Crib 2 張＋起牌 1 張）**，預設為標準 6 張棄 2 張。
+- 無專案例外；撲克家族憲法 10 項核對清單全數交付。
+
+## 檔案分工、資料保存、版本與快取機制
+- 核心與 AI：`cribbage-core.js`（四大階段規則、`scoreHand`/`scoreHandFast`/`scorePeggingPlay`、同步 FIPS 180-4 SHA-256 Commit-Reveal、`CRIBBAGE-RECORD v1`、10 題經典題庫）、`cribbage-ai.js`（零偷窺精確 46 張起牌枚舉＋期望表＋真正同組樣本 CRN 2-ply 拼點）。
+- 家族共用四件套：`poker-cards.js`、`mental-poker.js`、`p2p-net.js`（`PEER_PREFIX = 'taione-crb-'`，`offline.html` 排除）、`qr.js`。
+- 介面與語系：`index.html`、`style.css`（無印風純 SVG 121/61 洞木質計分板）、`app.js`、`locales.js`（18 語系）。
+- 資料保存：安全封裝瀏覽器儲存（`cribbage:state:v1`、`schemaVersion: 1`），單／多人戰績分離保存，損毀 JSON 自動降級。
+- 版號與快取：`version.js` 為 `v001`；`sw.js` 區隔 `browser` 與 `manual` 快取，安裝版僅手動檢查更新。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產製獨立 `offline.html`（內嵌 CSS/JS/MIT 全文，排除 `site.js`/`download.js`/`versions.js`/`p2p-net.js`），已透過 `verify.mjs` 與實機 Edge CDP `file://` 啟動驗證。
+- 全部程式、SVG 牌面與計分板、PNG 圖示（`tools/gen-icons.mjs`）皆為原創，MIT License（TaiOne）。
+
+## 本次更新的通用偏好與範本同步狀態
+- 已完整讀取 `C:\projects\AGENTS.md`、`webApp\AGENTS.md`、`webapp-kit` 五大核心規範、`POKER-GAME-SPEC.md` 與 `KNOWLEDGE-POKER.md`（2026-12-25）。
+- 已納入最新避坑：禁用 `location.reload`、註解避裸寫 `localStorage`、變數避 `src`/`href`、零 `-0`、`state_sync` 隱藏陣列 `Array.isArray` 防護、E2E `finally` 前配 `catch`、`directory-names.json` 避專案代號同名、Button Liveness Audit、`navigator.clipboard.writeText` 安全包裝。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- 依冷卻策略**暫未登記推送**；待總控窗口統一補發布後同步 `webApps` 與 Local 測試清單。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location C:\projects\webApp\cribbage
+node tools/gen-icons.mjs
+node tools/offline.mjs
+node tools/preview.mjs
+node --test tools/verify.mjs
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node tools/test-e2e-edge.mjs
+```
+
+### 一鍵補發布指令（冷卻解除後由總控窗口執行）
+```powershell
+Set-Location C:\projects\webApp\cribbage
+gh repo create cribbage --public --source=. --remote=origin --push
+gh api -X POST repos/peterkuo/cribbage/pages -f source[branch]=main -f source[path]=/
+gh repo edit peterkuo/cribbage --description "Classic 2-player Cribbage with wooden 121-hole SVG board, exact 46-card cut AI (Lv.1-6), Muggins, 10 puzzles, Mental Poker SRA P2P, and offline HTML." --homepage "https://peterkuo.github.io/cribbage/"
+Set-Location C:\projects\webApp\webapp-kit
+node tools/catalog.mjs --add cribbage "克里比奇"
+node tools/publish-app.mjs cribbage --sync --queue
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預計儲存庫：`peterkuo/cribbage`（Public）
+- 分支：`main`（Pages 來源：`main` 根目錄）
+- 預計正式網址：`https://peterkuo.github.io/cribbage/`
+- 本機狀態：已完成本機 Git 初始提交（`main`），尚未建立遠端儲存庫。
+
+## 如何查核線上版本與本機待發布內容
+- 尚未推送至 GitHub；本機 `git log -1` 與 `version.js` 均為 `v001`。
+
+## 統計、搜尋驗證及索引狀態
+- `site.js` 已配置 `https://taione.goatcounter.com/count`（固定路徑 `/cribbage/`，排除本機／參數／離線版）；尚未上線故無後台入帳。
+
+## 已測項目與結果、實機待測項目
+- 已測並全過：`verify.mjs`（17/17）、`stability-lint`、Gate 1 差分、Gate 2 不變量、Gate 3 Duplicate 分級校準（L1–L6 嚴格單調、P95 ≤ 0.09ms、10/10 題庫）、Gate 4 突變測試（12/12 KILLED）、Gate 5 SRA＋SHA-256＋P2P、Gate 6 無頭 Edge CDP 雙視窗 E2E（桌機 1280×800、手機 390×844 4 分頁、AR RTL、QR SVG 184×184、29 分題庫、雙分頁 SRA P2P、`offline.html` `file://`、0 errors）。
+- 實機待測：iOS Safari / Android Chrome 加入主畫面、觸控長按與跨網際網路 WebRTC 雙機實連。
+
+## 已知限制與下一步
+- 本次依冷卻策略止於本機 `main` 初始提交；下一步由總控窗口統一補建倉推送並同步 `webApps`。
