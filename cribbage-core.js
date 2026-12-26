@@ -475,6 +475,7 @@
   // ---- State Machine ----
   function cloneState(s) {
     if (!s) return null;
+    const deck = Array.isArray(s.deck) ? s.deck.slice() : [];
     return {
       rules: normalizeRules(s.rules),
       phase: s.phase, // 'discard' | 'pegging' | 'show' | 'round_over' | 'match_over'
@@ -484,8 +485,9 @@
       initialScores: Array.isArray(s.initialScores) ? s.initialScores.slice() : [0, 0],
       scores: Array.isArray(s.scores) ? s.scores.slice() : [0, 0],
       prevScores: Array.isArray(s.prevScores) ? s.prevScores.slice() : [0, 0],
-      lastScoreDelta: s.lastScoreDelta ? Object.assign({}, s.lastScoreDelta) : null,
-      deck: Array.isArray(s.deck) ? s.deck.slice() : [],
+      lastScoreDelta: s.lastScoreDelta ? Object.assign({}, s.lastScoreDelta, { cards: Array.isArray(s.lastScoreDelta.cards) ? s.lastScoreDelta.cards.slice() : [] }) : null,
+      deck,
+      deckCount: Array.isArray(s.deck) ? s.deck.length : (Number.isInteger(s.deckCount) ? s.deckCount : 0),
       dealCards: Array.isArray(s.dealCards) ? s.dealCards.map(h => Array.isArray(h) ? h.slice() : []) : [[], []],
       hands: Array.isArray(s.hands) ? s.hands.map(h => Array.isArray(h) ? h.slice() : []) : [[], []],
       origHands: Array.isArray(s.origHands) ? s.origHands.map(h => Array.isArray(h) ? h.slice() : []) : [[], []],
@@ -496,6 +498,7 @@
       discardNonces: Array.isArray(s.discardNonces) ? s.discardNonces.slice() : [null, null],
       crib: Array.isArray(s.crib) ? s.crib.slice() : [],
       starter: s.starter != null ? s.starter : -1,
+      presetStarter: Number.isInteger(s.presetStarter) ? s.presetStarter : -1,
       hisHeels: Boolean(s.hisHeels),
       peggingSeq: Array.isArray(s.peggingSeq) ? s.peggingSeq.slice() : [],
       peggingLog: Array.isArray(s.peggingLog) ? s.peggingLog.map(e => Object.assign({}, e)) : [],
@@ -504,22 +507,58 @@
       goCalled: Array.isArray(s.goCalled) ? s.goCalled.slice() : [false, false],
       lastPlayedSeat: s.lastPlayedSeat != null ? s.lastPlayedSeat : -1,
       showStage: Number(s.showStage) || 0, // 0=none, 1=pone hand ready, 2=dealer hand ready, 3=crib ready, 4=done
-      showResults: Array.isArray(s.showResults) ? s.showResults.map(r => r ? Object.assign({}, r, { cards: r.cards.slice(), items: r.items.map(it => Object.assign({}, it, { cards: it.cards.slice() })) }) : null) : [],
+      showResults: Array.isArray(s.showResults) ? s.showResults.map(r => r ? Object.assign({}, r, { cards: r.cards.slice(), items: r.items.map(it => Object.assign({}, it, { cards: it.cards.slice(), ...(Array.isArray(it.ranks) ? { ranks: it.ranks.slice() } : {}) })), ...(r.breakdown ? { breakdown: Object.assign({}, r.breakdown) } : {}) }) : null) : [],
       pendingClaim: s.pendingClaim ? Object.assign({}, s.pendingClaim) : null,
       winner: s.winner != null ? s.winner : -1,
       skunkLevel: Number(s.skunkLevel) || 0,
-      actionLog: Array.isArray(s.actionLog) ? s.actionLog.map(a => Object.assign({}, a)) : [],
-      seed: s.seed != null ? s.seed : 0
+      actionLog: Array.isArray(s.actionLog) ? s.actionLog.map(a => Object.assign({}, a, Array.isArray(a.cards) ? { cards: a.cards.slice() } : {})) : [],
+      seed: s.seed != null ? s.seed : 0,
+      seq: Number.isInteger(s.seq) && s.seq >= 0 ? s.seq : 0,
+      controllerEpoch: Number.isInteger(s.controllerEpoch) && s.controllerEpoch >= 0 ? s.controllerEpoch : 0,
+      processedReqIds: Array.isArray(s.processedReqIds) ? s.processedReqIds.slice(-200) : []
     };
   }
 
+  function checkActionGuard(state, opts) {
+    if (!opts) return null;
+    if (opts.reqId != null && opts.reqId !== '' && Array.isArray(state.processedReqIds) && state.processedReqIds.includes(String(opts.reqId))) {
+      return 'duplicate_req';
+    }
+    if (Number.isInteger(opts.seq) && opts.seq < (Number.isInteger(state.seq) ? state.seq : 0)) {
+      return 'stale_seq';
+    }
+    if (Number.isInteger(opts.controllerEpoch) && opts.controllerEpoch < (Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0)) {
+      return 'stale_epoch';
+    }
+    return null;
+  }
+
+  function commitActionMeta(next, opts) {
+    next.seq = (Number.isInteger(next.seq) ? next.seq : 0) + 1;
+    if (!Array.isArray(next.processedReqIds)) next.processedReqIds = [];
+    if (opts && opts.reqId != null && opts.reqId !== '') {
+      next.processedReqIds.push(String(opts.reqId));
+      if (next.processedReqIds.length > 200) next.processedReqIds.splice(0, next.processedReqIds.length - 200);
+    }
+    next.deckCount = Array.isArray(next.deck) ? next.deck.length : 0;
+  }
+
+  function bumpControllerEpoch(state) {
+    const next = cloneState(state);
+    next.controllerEpoch = (Number.isInteger(next.controllerEpoch) ? next.controllerEpoch : 0) + 1;
+    next.seq = (Number.isInteger(next.seq) ? next.seq : 0) + 1;
+    return next;
+  }
+
   function awardPoints(state, seat, pts, reason, cards) {
-    if (pts <= 0) return false;
+    if (!Number.isFinite(pts) || pts <= 0) return false;
+    const intPts = Math.floor(pts);
+    if (intPts <= 0) return false;
     state.prevScores = state.scores.slice();
-    state.scores[seat] = Math.min(state.rules.targetScore, state.scores[seat] + pts);
+    state.scores[seat] = Math.min(state.rules.targetScore, state.scores[seat] + intPts);
     state.lastScoreDelta = {
       seat,
-      points: pts,
+      points: intPts,
       reason,
       from: state.prevScores[seat],
       to: state.scores[seat],
@@ -535,14 +574,21 @@
     return false;
   }
 
+  function safeScoreValue(val, cap) {
+    if (val === null || val === '' || typeof val === 'boolean') return 0;
+    const n = Number(val);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(cap, Math.floor(n)));
+  }
+
   function startNewRound(prevState, opts) {
     const o = opts || {};
     const rules = normalizeRules(o.rules || (prevState && prevState.rules));
     const isFreshMatch = !prevState || prevState.phase === 'match_over' || Boolean(o.freshMatch);
     const round = isFreshMatch ? 1 : prevState.round + 1;
-    const dealer = o.dealer != null ? o.dealer : (isFreshMatch ? 1 : 1 - prevState.dealer);
+    const dealer = (o.dealer === 0 || o.dealer === 1) ? o.dealer : (isFreshMatch ? 1 : 1 - prevState.dealer);
     const initScores = Array.isArray(o.initialScores)
-      ? [Number(o.initialScores[0]) || 0, Number(o.initialScores[1]) || 0]
+      ? [safeScoreValue(o.initialScores[0], rules.targetScore), safeScoreValue(o.initialScores[1], rules.targetScore)]
       : (isFreshMatch ? [0, 0] : prevState.scores.slice());
     const seed = o.seed != null ? o.seed : ((Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
     const rng = createRng(seed);
@@ -586,6 +632,7 @@
       prevScores: initScores.slice(),
       lastScoreDelta: null,
       deck,
+      deckCount: deck.length,
       dealCards: dealCards.map(h => h.slice()),
       hands: dealCards.map(h => h.slice().sort((a, b) => faceOf(a) - faceOf(b) || suitOf(a) - suitOf(b))),
       origHands: [[], []],
@@ -610,11 +657,16 @@
       winner: -1,
       skunkLevel: 0,
       actionLog: [],
-      seed
+      seed,
+      seq: prevState ? (Number.isInteger(prevState.seq) ? prevState.seq + 1 : 1) : 0,
+      controllerEpoch: prevState && Number.isInteger(prevState.controllerEpoch) ? prevState.controllerEpoch : 0,
+      processedReqIds: prevState && Array.isArray(prevState.processedReqIds) ? prevState.processedReqIds.slice(-200) : []
     };
   }
 
   function submitDiscard(state, seat, cards, opts) {
+    const guard = checkActionGuard(state, opts);
+    if (guard) return { ok: true, state, ignored: guard };
     if (state.phase !== 'discard') return { ok: false, error: 'not_discard_phase' };
     if (seat !== 0 && seat !== 1) return { ok: false, error: 'invalid_seat' };
     if (state.discardDone[seat]) return { ok: false, error: 'already_discarded' };
@@ -641,10 +693,16 @@
       // Auto-cut starter unless explicitly deferred for P2P Mode B SRA flip
       if (!opts || !opts.deferStarter) {
         const cutIdx = opts && Number.isInteger(opts.starterCard) ? opts.starterCard :
-          (state.presetStarter != null && state.presetStarter >= 0 ? state.presetStarter : next.deck[0]);
-        applyStarter(next, cutIdx);
+          (Number.isInteger(state.presetStarter) && state.presetStarter >= 0 ? state.presetStarter : next.deck[0]);
+        if (Number.isInteger(cutIdx) && cutIdx >= 0 && cutIdx < DECK_SIZE &&
+            !next.hands[0].includes(cutIdx) && !next.hands[1].includes(cutIdx) && !next.crib.includes(cutIdx)) {
+          applyStarter(next, cutIdx);
+        } else if (next.deck.length > 0) {
+          applyStarter(next, next.deck[0]);
+        }
       }
     }
+    commitActionMeta(next, opts);
     return { ok: true, state: next, commit };
   }
 
@@ -666,12 +724,18 @@
     }
   }
 
-  function cutStarter(state, starterCard) {
+  function cutStarter(state, starterCard, opts) {
+    const guard = checkActionGuard(state, opts);
+    if (guard) return { ok: true, state, ignored: guard };
     if (state.phase !== 'discard' || !state.discardDone[0] || !state.discardDone[1]) {
       return { ok: false, error: 'not_ready_for_starter' };
     }
+    if (!Number.isInteger(starterCard) || starterCard < 0 || starterCard >= DECK_SIZE) {
+      return { ok: false, error: 'invalid_starter' };
+    }
     const next = cloneState(state);
     applyStarter(next, starterCard);
+    commitActionMeta(next, opts);
     return { ok: true, state: next };
   }
 
@@ -697,7 +761,9 @@
     else state.turn = 1 - nextLeadSeat;
   }
 
-  function playPegCard(state, seat, card) {
+  function playPegCard(state, seat, card, opts) {
+    const guard = checkActionGuard(state, opts);
+    if (guard) return { ok: true, state, ignored: guard };
     if (state.phase !== 'pegging') return { ok: false, error: 'not_pegging_phase' };
     if (seat !== state.turn) return { ok: false, error: 'not_your_turn' };
     if (!state.pegHands[seat].includes(card)) return { ok: false, error: 'card_not_in_hand' };
@@ -716,7 +782,10 @@
 
     if (scored.total > 0) {
       const won = awardPoints(next, seat, scored.total, scored.items.map(it => it.type).join('+'), next.peggingSeq.slice());
-      if (won) return { ok: true, state: next, scored, won: true };
+      if (won) {
+        commitActionMeta(next, opts);
+        return { ok: true, state: next, scored, won: true };
+      }
     }
 
     const opp = 1 - seat;
@@ -724,6 +793,7 @@
 
     if (scored.newCount === PEG_LIMIT) {
       resetPegSegment(next, opp);
+      commitActionMeta(next, opts);
       return { ok: true, state: next, scored, won: false };
     }
 
@@ -732,8 +802,12 @@
       next.peggingLog.push({ seat, card: -1, count: scored.newCount, points: 1, items: [{ type: 'last_card', points: 1 }], type: 'last_card' });
       next.actionLog.push({ type: 'last_card', seat, points: 1 });
       const won = awardPoints(next, seat, 1, 'last_card', [card]);
-      if (won) return { ok: true, state: next, scored, won: true, lastCard: true };
+      if (won) {
+        commitActionMeta(next, opts);
+        return { ok: true, state: next, scored, won: true, lastCard: true };
+      }
       enterShowPhase(next);
+      commitActionMeta(next, opts);
       return { ok: true, state: next, scored, won: false, lastCard: true };
     }
 
@@ -755,14 +829,20 @@
       next.peggingLog.push({ seat, card: -1, count: next.peggingCount, points: 1, items: [{ type: reason, points: 1 }], type: reason });
       next.actionLog.push({ type: reason, seat, points: 1 });
       const won = awardPoints(next, seat, 1, reason, [card]);
-      if (won) return { ok: true, state: next, scored, won: true, goPoint: true };
+      if (won) {
+        commitActionMeta(next, opts);
+        return { ok: true, state: next, scored, won: true, goPoint: true };
+      }
       resetPegSegment(next, opp);
     }
 
+    commitActionMeta(next, opts);
     return { ok: true, state: next, scored, won: false };
   }
 
-  function callGo(state, seat) {
+  function callGo(state, seat, opts) {
+    const guard = checkActionGuard(state, opts);
+    if (guard) return { ok: true, state, ignored: guard };
     if (state.phase !== 'pegging') return { ok: false, error: 'not_pegging_phase' };
     if (seat !== state.turn) return { ok: false, error: 'not_your_turn' };
     const legal = getLegalPegCards(state.pegHands[seat], state.peggingCount);
@@ -777,6 +857,7 @@
     const oppLegal = getLegalPegCards(next.pegHands[opp], next.peggingCount);
     if (oppLegal.length > 0) {
       next.turn = opp;
+      commitActionMeta(next, opts);
       return { ok: true, state: next, awardedGo: false };
     }
 
@@ -787,8 +868,12 @@
     next.peggingLog.push({ seat: last, card: -1, count: next.peggingCount, points: 1, items: [{ type: reason, points: 1 }], type: reason });
     next.actionLog.push({ type: reason, seat: last, points: 1 });
     const won = awardPoints(next, last, 1, reason, []);
-    if (won) return { ok: true, state: next, awardedGo: true, winner: last, won: true };
+    if (won) {
+      commitActionMeta(next, opts);
+      return { ok: true, state: next, awardedGo: true, winner: last, won: true };
+    }
     resetPegSegment(next, 1 - last);
+    commitActionMeta(next, opts);
     return { ok: true, state: next, awardedGo: true, goWinner: last, won: false };
   }
 
@@ -809,6 +894,8 @@
 
   // Advance Show scoring step (exact auto score, or optional Muggins claimed score!)
   function scoreShowStep(state, opts) {
+    const guard = checkActionGuard(state, opts);
+    if (guard) return { ok: true, state, ignored: guard };
     const info = currentShowStepInfo(state);
     if (!info) return { ok: false, error: 'not_in_show' };
     const next = cloneState(state);
@@ -819,6 +906,9 @@
     let overClaimCorrected = false;
 
     if (next.rules.muggins && o.claimedScore != null) {
+      if (o.claimedScore === '' || typeof o.claimedScore === 'boolean' || !Number.isFinite(Number(o.claimedScore))) {
+        return { ok: false, error: 'invalid_claim' };
+      }
       const c = Math.max(0, Math.min(29, Math.floor(Number(o.claimedScore))));
       if (c <= exact.total) {
         claimed = c;
@@ -859,12 +949,18 @@
 
     if (claimed > 0) {
       const won = awardPoints(next, info.seat, claimed, info.kind, info.cards);
-      if (won) return { ok: true, state: next, entry: resultEntry, won: true };
+      if (won) {
+        commitActionMeta(next, opts);
+        return { ok: true, state: next, entry: resultEntry, won: true };
+      }
     }
     if (mugginsAwarded > 0) {
       const opp = 1 - info.seat;
       const won = awardPoints(next, opp, mugginsAwarded, 'muggins', info.cards);
-      if (won) return { ok: true, state: next, entry: resultEntry, won: true };
+      if (won) {
+        commitActionMeta(next, opts);
+        return { ok: true, state: next, entry: resultEntry, won: true };
+      }
     }
 
     if (next.showStage < 3) {
@@ -875,7 +971,38 @@
       next.showStage = 4;
       next.phase = 'round_over';
     }
+    commitActionMeta(next, opts);
     return { ok: true, state: next, entry: resultEntry, won: false };
+  }
+
+  // Unified authoritative action dispatcher (guards reqId/seq/controllerEpoch BEFORE terminal phase checks)
+  function applyAction(state, action) {
+    if (!state || !action || typeof action !== 'object') return { ok: false, error: 'invalid_action', state };
+    const guard = checkActionGuard(state, action);
+    if (guard) return { ok: true, state, ignored: guard };
+    switch (action.type) {
+      case 'discard':
+        return submitDiscard(state, action.seat, action.cards, action);
+      case 'cut_starter':
+        return cutStarter(state, action.starterCard, action);
+      case 'peg':
+        return playPegCard(state, action.seat, action.card, action);
+      case 'go':
+        return callGo(state, action.seat, action);
+      case 'show':
+        return scoreShowStep(state, action);
+      case 'next_round': {
+        if (state.phase !== 'round_over') return { ok: false, error: 'not_round_over', state };
+        const next = startNewRound(state, { seed: action.seed, freshMatch: false });
+        if (action.reqId != null && action.reqId !== '') {
+          next.processedReqIds.push(String(action.reqId));
+          if (next.processedReqIds.length > 200) next.processedReqIds.splice(0, next.processedReqIds.length - 200);
+        }
+        return { ok: true, state: next };
+      }
+      default:
+        return { ok: false, error: 'unknown_action', state };
+    }
   }
 
   // Strictly filtered public/player view — ZERO leaking of opponent hidden cards or unflipped starter!
@@ -934,6 +1061,42 @@
       winner: state.winner,
       skunkLevel: state.skunkLevel
     };
+  }
+
+  // Canonical player/spectator state sanitizer for P2P & isolation checks (strips ALL secret/side-channel fields).
+  function sanitizeStateForPlayer(state, viewerSeat) {
+    const vis = getVisibleState(state, viewerSeat);
+    const canSeeCrib = state.phase === 'round_over' || state.phase === 'match_over' || (state.phase === 'show' && (state.showStage || 0) >= 3);
+    const safeDiscards = [
+      (viewerSeat === 0 || canSeeCrib) && Array.isArray(state.discards?.[0]) ? state.discards[0].slice() : [],
+      (viewerSeat === 1 || canSeeCrib) && Array.isArray(state.discards?.[1]) ? state.discards[1].slice() : []
+    ];
+    const safeLog = Array.isArray(state.actionLog) ? state.actionLog.map(a => {
+      if (!a || typeof a !== 'object') return a;
+      if (a.type === 'discard' && !canSeeCrib && a.seat !== viewerSeat) {
+        return { type: 'discard', seat: a.seat, cards: [], commit: a.commit };
+      }
+      return Object.assign({}, a, Array.isArray(a.cards) ? { cards: a.cards.slice() } : {});
+    }) : [];
+    const safeDelta = state.lastScoreDelta ? Object.assign({}, state.lastScoreDelta, {
+      cards: state.phase === 'discard' ? [] : (Array.isArray(state.lastScoreDelta.cards) ? state.lastScoreDelta.cards.slice() : [])
+    }) : null;
+    return Object.assign({}, vis, {
+      initialScores: Array.isArray(state.initialScores) ? state.initialScores.slice() : [0, 0],
+      lastScoreDelta: safeDelta,
+      deck: [],
+      deckCount: Array.isArray(state.deck) ? state.deck.length : (Number.isInteger(state.deckCount) ? state.deckCount : 0),
+      dealCards: [[], []],
+      discards: safeDiscards,
+      discardNonces: [null, null],
+      presetStarter: -1,
+      pendingClaim: null,
+      actionLog: safeLog,
+      seed: 0,
+      seq: Number.isInteger(state.seq) && state.seq >= 0 ? state.seq : 0,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) && state.controllerEpoch >= 0 ? state.controllerEpoch : 0,
+      processedReqIds: []
+    });
   }
 
   // ---- Card Tracker Matrix Helper (4x13 known vs unknown) ----
@@ -1310,6 +1473,7 @@
     peggingSum,
     getLegalPegCards,
     cloneState,
+    bumpControllerEpoch,
     startNewRound,
     submitDiscard,
     cutStarter,
@@ -1317,7 +1481,9 @@
     callGo,
     currentShowStepInfo,
     scoreShowStep,
+    applyAction,
     getVisibleState,
+    sanitizeStateForPlayer,
     buildTrackerMap,
     exportRecord,
     importRecord,

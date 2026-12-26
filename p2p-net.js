@@ -37,29 +37,62 @@
   function filterForSpectator(msg) {
     if (!msg || typeof msg !== 'object') return null;
     if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
-    if (msg.type === 'private_hand' || msg.type === 'mp_hand_private' ||
+    if ((msg.type === 'mp_card_key' && msg.scope !== 'public') ||
+        msg.type === 'private_hand' || msg.type === 'mp_hand_private' ||
         msg.type === 'mp_key_handover' || msg.type === 'crib_private' ||
         msg.type === 'crib_commit_secret') {
       return null;
     }
     if (msg.type === 'state_sync' && msg.state) {
       const s = msg.state;
-      const cloned = Object.assign({}, msg, {
-        state: Object.assign({}, s, {
+      const canSeeAll = s.phase === 'round_over' || s.phase === 'match_over';
+      const showStage = Number(s.showStage) || 0;
+      const canSeeCrib = canSeeAll || (s.phase === 'show' && showStage >= 3);
+      const pone = s.dealer === 0 ? 1 : 0;
+      const canDelegateCore = root.CribbageCore &&
+        typeof root.CribbageCore.sanitizeStateForPlayer === 'function' &&
+        Array.isArray(s.scores) &&
+        Array.isArray(s.origHands) &&
+        Array.isArray(s.discardDone) &&
+        Array.isArray(s.peggingSeq);
+      const base = canDelegateCore
+        ? root.CribbageCore.sanitizeStateForPlayer(s, -1)
+        : Object.assign({}, s, {
           hands: Array.isArray(s.hands) ? s.hands.map(h => Array.isArray(h) ? h.map(() => -1) : []) : [],
           pegHands: Array.isArray(s.pegHands) ? s.pegHands.map(h => Array.isArray(h) ? h.map(() => -1) : []) : [],
-          origHands: s.phase === 'show' || s.phase === 'round_over' || s.phase === 'match_over'
-            ? (Array.isArray(s.origHands) ? s.origHands.map(h => Array.isArray(h) ? h.slice() : []) : [])
-            : [[], []],
-          crib: s.showStage >= 3 || s.phase === 'round_over' || s.phase === 'match_over'
-            ? (Array.isArray(s.crib) ? s.crib.slice() : [])
-            : [],
-          discards: s.showStage >= 3 || s.phase === 'round_over' || s.phase === 'match_over'
-            ? (Array.isArray(s.discards) ? s.discards.map(d => Array.isArray(d) ? d.slice() : []) : [[], []])
-            : [[], []]
-        })
-      });
-      return cloned;
+          origHands: [
+            canSeeAll || (s.phase === 'show' && ((pone === 0 && showStage >= 1) || (s.dealer === 0 && showStage >= 2)))
+              ? (Array.isArray(s.origHands?.[0]) ? s.origHands[0].slice() : []) : [],
+            canSeeAll || (s.phase === 'show' && ((pone === 1 && showStage >= 1) || (s.dealer === 1 && showStage >= 2)))
+              ? (Array.isArray(s.origHands?.[1]) ? s.origHands[1].slice() : []) : []
+          ],
+          myHand: [],
+          myPegHand: [],
+          myDiscard: [],
+          deck: [],
+          deckCount: Array.isArray(s.deck) ? s.deck.length : (Number.isInteger(s.deckCount) ? s.deckCount : 0),
+          dealCards: [[], []],
+          discardNonces: [null, null],
+          presetStarter: -1,
+          pendingClaim: null,
+          seed: 0,
+          processedReqIds: [],
+          actionLog: Array.isArray(s.actionLog) ? s.actionLog.map(a =>
+            (a && a.type === 'discard' && !canSeeCrib) ? { type: 'discard', seat: a.seat, cards: [], commit: a.commit } : a
+          ) : []
+        });
+      // Keep crib/discards empty arrays for spectators until revealed (strict contract)
+      base.crib = canSeeCrib && Array.isArray(s.crib) ? s.crib.slice() : [];
+      base.cribCount = Array.isArray(s.crib) ? s.crib.length : (Number(s.cribCount) || 0);
+      base.discards = canSeeCrib && Array.isArray(s.discards)
+        ? s.discards.map(d => Array.isArray(d) ? d.slice() : [])
+        : [[], []];
+      const out = Object.assign({}, msg, { state: base });
+      if (!canSeeAll) {
+        delete out.proof;
+        delete out.sraBundle;
+      }
+      return out;
     }
     return msg;
   }
@@ -362,12 +395,13 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
+      this.seenMsgIds.clear();
       if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
       if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
     }

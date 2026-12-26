@@ -65,7 +65,12 @@ node tools/publish-app.mjs cribbage --sync --queue
 - `site.js` 已配置 `https://taione.goatcounter.com/count`（固定路徑 `/cribbage/`，排除本機／參數／離線版）；尚未上線故無後台入帳。
 
 ## 已測項目與結果、實機待測項目
-- 已測並全過：`verify.mjs`（17/17）、`stability-lint`、Gate 1 差分、Gate 2 不變量、Gate 3 Duplicate 分級校準（L1–L6 嚴格單調、P95 ≤ 0.09ms、10/10 題庫）、Gate 4 突變測試（12/12 KILLED）、Gate 5 SRA＋SHA-256＋P2P、Gate 6 無頭 Edge CDP 雙視窗 E2E（桌機 1280×800、手機 390×844 4 分頁、AR RTL、QR SVG 184×184、29 分題庫、雙分頁 SRA P2P、`offline.html` `file://`、0 errors）。
+- 已測並全過：`verify.mjs`（17/17）、`stability-lint`（0 error / 0 warn）、`tools/state-test.mjs`（1,000 局無頭壓測 `PASS: [cribbage] 1000 games, 0 errors`）、Gate 1 差分、Gate 2 不變量、Gate 3 Duplicate 分級校準（L1–L6 嚴格單調、P95 ≤ 0.09ms、10/10 題庫）、Gate 4 突變測試（12/12 KILLED）、Gate 5 SRA＋SHA-256＋P2P、Gate 6 無頭 Edge CDP 雙視窗 E2E（桌機 1280×800、手機 390×844 4 分頁、AR RTL、QR SVG 184×184、29 分題庫、雙分頁 SRA P2P、`offline.html` `file://`、0 errors）。
+- **2026-12-26 七點式靜態審查與千局壓測修復（共 11 項）**：
+  - `cribbage-core.js`：補齊 `cloneState` 的 `presetStarter` 對稱性；加入 `seq`／`controllerEpoch`／`processedReqIds`（上限 200）、`bumpControllerEpoch` 與 `applyAction`（冪等／亂序／epoch 檢查置於終局前）；強化 `awardPoints`／`startNewRound`／`scoreShowStep` 的 `NaN`/`Infinity`/`''`/`boolean` 與座位防穿透；驗證 starter 不撞牌並新增統一過濾函式 `sanitizeStateForPlayer`（含 `deckCount`）。
+  - `p2p-net.js`：強化 `filterForSpectator`（無 `root.MentalPoker` 亦不跳過、同步剝除 `deck`/`dealCards`/`seed`/`discardNonces`/`presetStarter`/`actionLog` 暗棄/`proof`/`sraBundle` 與階段 1 未開 `origHands`，並保持 `crib: []`、`discards: [[], []]`）；`close()` 清理 `heartbeatTimer = null` 與 `seenMsgIds.clear()`。
+  - `app.js`：修復 `syncP2PState()` 改送 `sanitizeStateForPlayer(gameState, 1)` 且終局才公開 `proof`；修復房主後棄 `deferStarter` 死鎖；P2P 客端改為僅送動作不改本地快照（補 `action_show` 與 `(round, seq)` 單調檢查）；`doUndo`/`doRedo` 遞增 `seq`/`controllerEpoch`、保留 `processedReqIds` 並於房主同步；`pushUndo` 移至 `res.ok` 之後；補齊集中式 `cleanup()`、`maybeScheduleAI` 雙重 epoch/round/seq 驗證、`onPeerLeave` AI 接管、`ioImportBtn` 清計時器與 `ioDownloadBtn` 釋放 Blob URL；補 `lastRecordedMatchKey` 防重複計勝；修復 `renderEval` 同機遮罩側漏與 `renderRecord` 暗棄卡片外洩。
+- `[KNOWN_BUGS_CANDIDATE]` [雙人暗棄開牌死鎖] 線上 P2P 雙人同時暗棄階段，房主若無條件帶入 `deferStarter: mode === 'p2p'`，當客端先棄、房主後棄時會停在雙方已棄但 `starter` 恆為 `-1` 的死鎖 -> 房主權威端切勿對自己套用 `deferStarter`，應在雙方皆棄完時立即開出 `starter` 並同步。
 - 實機待測：iOS Safari / Android Chrome 加入主畫面、觸控長按與跨網際網路 WebRTC 雙機實連。
 
 ## 已知限制與下一步
