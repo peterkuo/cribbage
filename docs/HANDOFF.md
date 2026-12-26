@@ -13,7 +13,7 @@
 - 家族共用四件套：`poker-cards.js`、`mental-poker.js`、`p2p-net.js`（`PEER_PREFIX = 'taione-crb-'`，`offline.html` 排除）、`qr.js`。
 - 介面與語系：`index.html`、`style.css`（無印風純 SVG 121/61 洞木質計分板）、`app.js`、`locales.js`（18 語系）。
 - 資料保存：安全封裝瀏覽器儲存（`cribbage:state:v1`、`schemaVersion: 1`），單／多人戰績分離保存，損毀 JSON 自動降級。
-- 版號與快取：`version.js` 為 `v001`；`sw.js` 區隔 `browser` 與 `manual` 快取，安裝版僅手動檢查更新。
+- 版號與快取：`version.js` 為 `v002`；`sw.js` 區隔 `browser` 與 `manual` 快取，安裝版僅手動檢查更新。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產製獨立 `offline.html`（內嵌 CSS/JS/MIT 全文，排除 `site.js`/`download.js`/`versions.js`/`p2p-net.js`），已透過 `verify.mjs` 與實機 Edge CDP `file://` 啟動驗證。
@@ -71,6 +71,10 @@ node tools/publish-app.mjs cribbage --sync --queue
   - `p2p-net.js`：強化 `filterForSpectator`（無 `root.MentalPoker` 亦不跳過、同步剝除 `deck`/`dealCards`/`seed`/`discardNonces`/`presetStarter`/`actionLog` 暗棄/`proof`/`sraBundle` 與階段 1 未開 `origHands`，並保持 `crib: []`、`discards: [[], []]`）；`close()` 清理 `heartbeatTimer = null` 與 `seenMsgIds.clear()`。
   - `app.js`：修復 `syncP2PState()` 改送 `sanitizeStateForPlayer(gameState, 1)` 且終局才公開 `proof`；修復房主後棄 `deferStarter` 死鎖；P2P 客端改為僅送動作不改本地快照（補 `action_show` 與 `(round, seq)` 單調檢查）；`doUndo`/`doRedo` 遞增 `seq`/`controllerEpoch`、保留 `processedReqIds` 並於房主同步；`pushUndo` 移至 `res.ok` 之後；補齊集中式 `cleanup()`、`maybeScheduleAI` 雙重 epoch/round/seq 驗證、`onPeerLeave` AI 接管、`ioImportBtn` 清計時器與 `ioDownloadBtn` 釋放 Blob URL；補 `lastRecordedMatchKey` 防重複計勝；修復 `renderEval` 同機遮罩側漏與 `renderRecord` 暗棄卡片外洩。
 - `[KNOWN_BUGS_CANDIDATE]` [雙人暗棄開牌死鎖] 線上 P2P 雙人同時暗棄階段，房主若無條件帶入 `deferStarter: mode === 'p2p'`，當客端先棄、房主後棄時會停在雙方已棄但 `starter` 恆為 `-1` 的死鎖 -> 房主權威端切勿對自己套用 `deferStarter`，應在雙方皆棄完時立即開出 `starter` 並同步。
+- **2026-12-26 依 `docs/REVIEW.md` 完成 v002 Top 3 與關鍵 Bug 修繕**：
+  - **P0 P2P 隱私、90s 重連與雙端同步**：`p2p-net.js` `filterForSpectator` 阻擋 `undo_request`/`undo_reply`；`app.js` 實作 `P2P.RECONNECT_WINDOW_MS`（90s）斷線重連倒數與主動離房立即 AI 接手（全多語系 Toast）、重連恢復不洗牌、Host/Guest 悔棋與 `action_next_round` 雙端同步、`#p2pPanel` 建房原地展開 QR `<svg>` 與複製連結、連線選單改白話多語文案。
+  - **P0 手機減法與 R099/R100 基準**：移除冗餘 `.mobile-quick-strip`，手機底部收斂為 2 排且 `.act-btn` / `.mob-tab` 均 `≥44px`；`↶`/`◎` 整合至 `.self-meta`、`↺`/`☰` 整合至頂部列；非 Solo 隱藏 `#levelSelect`；`toggleEval()` 於手機僅展開牌桌內 `#mobileEvalBar` 不強制切頁；`↺ New` 與 `Reset` 加入 4 秒兩段式防誤觸；`.peg-cards-row` 防長串溢出碰撞；桌機新增 `1–6`/`Enter`/`G` 快捷鍵。
+  - **P1 玩法閉環**：Muggins 模式於 AI 攤牌接入 `CribbageAI.chooseMugginsClaim()` 並新增「抓漏 Muggins!／接受報分」操作；為 6 題 `discard`/`pegging` 題庫補齊 `goodDiscards`/`goodPlays` 即時對錯判定與解析；`counting` 題庫隱藏底下重複 `#actionBtn`/`#hintBtn`；記牌器圖例修正為 `My Discard`；重建 `offline.html` 並全數通過 `verify.mjs`（17/17）、Gate 1/2/5、`state-test.mjs`（1000 局 0 錯）、`stability-lint`（0 error / 0 warn）、Gate 6 Edge CDP E2E 與 `stability-smoke`（5/5）。
 - 實機待測：iOS Safari / Android Chrome 加入主畫面、觸控長按與跨網際網路 WebRTC 雙機實連。
 
 ## 已知限制與下一步

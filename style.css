@@ -116,6 +116,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   color: var(--ink); font-weight: 700; cursor: pointer; padding: 0;
 }
 .icon-btn:hover { background: var(--surface-2); }
+.mob-only-btn { display: none; }
 
 /* Desktop Single-Page Dual-Pane Workspace */
 .workspace {
@@ -248,14 +249,17 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .peg-count-num { font-size: 1.55rem; font-weight: 800; color: var(--gold-soft); line-height: 1; }
 .peg-count-cap { font-size: 0.85rem; color: var(--felt-muted); }
 .peg-cards-row {
-  display: flex; align-items: center; justify-content: center; gap: 0;
-  min-height: 82px; width: 100%; overflow: visible; padding: 2px 4px;
+  display: flex; align-items: center; justify-content: safe center; gap: 0;
+  min-height: 82px; width: 100%; max-width: 100%;
+  overflow-x: auto; overflow-y: visible; scrollbar-width: none; padding: 8px 6px 6px;
 }
+.peg-cards-row::-webkit-scrollbar { display: none; }
 .peg-card-wrap {
   width: 56px; height: 80px; margin-left: -16px; position: relative; flex-shrink: 0;
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.25));
 }
-.peg-card-wrap:first-child { margin-left: 0; }
+.peg-cards-row.crowded .peg-card-wrap { margin-left: -24px; }
+.peg-card-wrap:first-child, .peg-cards-row.crowded .peg-card-wrap:first-child { margin-left: 0; }
 .peg-card-wrap .pcard-svg { width: 100%; height: 100%; display: block; }
 .peg-pts-pill {
   position: absolute; top: -8px; right: -4px;
@@ -316,15 +320,25 @@ button, select, input, textarea { font: inherit; color: inherit; }
   min-width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--felt-border);
   background: rgba(255, 255, 255, 0.16); color: var(--felt-ink); font-weight: 700; cursor: pointer;
 }
+.ai-mug-claim { font-weight: 800; color: var(--gold-soft); font-size: 0.88rem; }
 
 /* Self Hand Zone */
 .self-zone { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 .self-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .combo-preview { font-size: 0.78rem; color: var(--gold-soft); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.self-quick-btns { display: none; align-items: center; gap: 5px; flex-shrink: 0; }
+.sq-btn {
+  min-width: 36px; min-height: 32px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-ink);
+  font-size: 0.84rem; font-weight: 700; cursor: pointer;
+}
+.sq-btn[aria-pressed="true"] { background: var(--gold); color: #241e12; border-color: #b78826; }
+.sq-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .player-hand {
   display: flex; align-items: flex-end; justify-content: center; gap: 6px;
   min-height: 112px; padding: 10px 4px 2px;
 }
+.player-hand.empty-hand { min-height: 0; padding: 0; }
 .card-btn {
   background: none; border: none; padding: 0; cursor: pointer;
   width: 72px; height: 103px; flex-shrink: 0; position: relative;
@@ -354,14 +368,6 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .act-btn.subtle { background: rgba(255, 255, 255, 0.16); color: var(--felt-ink); }
 .act-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .act-btn:not(:disabled):active { transform: translateY(1px); }
-
-.mobile-quick-strip { display: none; gap: 5px; justify-content: space-between; }
-.mq-btn {
-  flex: 1; min-width: 0; min-height: 36px; padding: 0 4px; font-size: 0.75rem; font-weight: 700;
-  border-radius: 8px; border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-ink); cursor: pointer;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.mq-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
 /* End-of-Round / Match Overlay */
 .round-result {
@@ -520,6 +526,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .io-area { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.78rem; }
 .qr-box { display: flex; justify-content: center; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
 .qr-box svg { display: block; width: 184px; height: 184px; }
+.p2p-invite-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 4px; }
+.qr-box.mini-qr { padding: 8px; }
+.qr-box.mini-qr svg { width: 132px; height: 132px; }
 .puzzle-list { display: flex; flex-direction: column; gap: 6px; }
 .pz-item {
   text-align: left; width: 100%; padding: 8px 10px; border-radius: 10px;
@@ -565,6 +574,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .level-select { min-width: 60px; font-size: 0.78rem; height: 34px; }
   .lang-select { min-width: 7.4rem; max-width: 8.2rem; font-size: 0.76rem; height: 34px; padding: 0 4px; }
   .icon-btn { width: 34px; height: 34px; min-width: 34px; }
+  .mob-only-btn { display: inline-flex; }
+  .self-quick-btns { display: inline-flex; }
 
   .workspace {
     display: flex; flex-direction: column; gap: 0; padding: 6px 6px 4px;
@@ -575,7 +586,6 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .workspace:not([data-tab="table"]) .pane-side { flex: 1; }
   .side-toolbar, .side-tabs { display: none; }
   .mobile-nav { display: flex; }
-  .mobile-quick-strip { display: flex; }
 
   .table-felt { padding: 6px 7px 7px; gap: 4px; }
   .crib-board-svg { max-height: 54px; }
@@ -585,13 +595,15 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .peg-count-num { font-size: 1.25rem; }
   .peg-cards-row { min-height: 64px; }
   .peg-card-wrap { width: 44px; height: 63px; margin-left: -14px; }
+  .peg-cards-row.crowded .peg-card-wrap { margin-left: -22px; }
   .crib-mini-card { width: 34px; height: 48px; margin-left: -20px; }
 
   .player-hand { gap: 3px; min-height: 92px; padding: 10px 0 2px; }
+  .player-hand.empty-hand { min-height: 0; padding: 0; }
   .card-btn { width: calc((100% - 15px) / 6); max-width: 60px; height: auto; aspect-ratio: 70 / 100; }
   .card-btn.selected { transform: translateY(-10px); }
   .hand-actions { gap: 5px; }
-  .act-btn { min-height: 38px; min-width: 62px; padding: 0 9px; font-size: 0.8rem; flex: 1; }
+  .act-btn { min-height: 44px; min-width: 62px; padding: 0 9px; font-size: 0.82rem; flex: 1; }
 
   .deck-matrix { gap: 1px; font-size: 0.62rem; grid-template-columns: 16px repeat(13, minmax(0, 1fr)); }
   .dm-cell { height: 21px; }

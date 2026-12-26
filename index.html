@@ -36,11 +36,13 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cribbage Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
         <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        <button id="mobNewBtn" type="button" class="icon-btn mob-only-btn" aria-label="New Game" title="New Game">↺</button>
+        <button id="mobModeBtn" type="button" class="icon-btn mob-only-btn" aria-label="Mode & Rules" aria-haspopup="dialog" title="Mode & Rules">☰</button>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -130,6 +132,11 @@
                 <button id="mugPlus2Btn" type="button" class="muggins-btn" aria-label="Plus 2">+2</button>
                 <button id="mugClaimBtn" type="button" class="act-btn primary" data-text="claimScoreBtn">Claim</button>
               </div>
+              <div id="aiMugginsRow" class="muggins-row" hidden>
+                <span id="aiMugClaimText" class="ai-mug-claim"></span>
+                <button id="mugCatchBtn" type="button" class="act-btn go-btn" data-text="mugCatchBtn">Muggins! Catch</button>
+                <button id="mugAcceptBtn" type="button" class="act-btn primary" data-text="mugAcceptBtn">Accept</button>
+              </div>
             </div>
 
             <div id="mobileEvalBar" class="mobile-eval-bar" hidden></div>
@@ -146,6 +153,10 @@
                 <span id="seat0Count" class="seat-count" dir="ltr">6</span>
               </div>
               <span id="phaseHint" class="combo-preview" aria-live="polite"></span>
+              <div class="self-quick-btns" aria-label="Quick actions">
+                <button id="mobUndoBtn" type="button" class="sq-btn" aria-label="Undo" title="Undo">↶</button>
+                <button id="mobEvalBtn" type="button" class="sq-btn" aria-pressed="false" aria-label="Eval" title="Eval">◎</button>
+              </div>
             </div>
 
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
@@ -156,14 +167,6 @@
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
               <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
-            </div>
-
-            <!-- Compact Mobile Quick Strip -->
-            <div class="mobile-quick-strip" aria-label="Quick controls">
-              <button id="mqUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
-              <button id="mqEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
-              <button id="mqNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
-              <button id="mqModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
             </div>
           </div>
 
@@ -226,7 +229,7 @@
           <div id="deckMatrix" class="deck-matrix" dir="ltr" aria-label="52-card status matrix"></div>
           <div class="tracker-legend">
             <span><i class="tl-dot" style="background:#cfe8d9"></i><span data-text="legendMine">Hand</span></span>
-            <span><i class="tl-dot" style="background:#f2dfb3"></i><span data-text="legendCrib">My Crib</span></span>
+            <span><i class="tl-dot" style="background:#f2dfb3"></i><span data-text="legendCrib">My Discard</span></span>
             <span><i class="tl-dot" style="background:#d4a238"></i><span data-text="legendStarter">Starter</span></span>
             <span><i class="tl-dot" style="background:#dceee4"></i><span data-text="legendP0">S</span></span>
             <span><i class="tl-dot" style="background:#f4dcd7"></i><span data-text="legendP1">N</span></span>
@@ -292,8 +295,8 @@
         <div class="form-row">
           <label for="p2pTransportSelect" data-text="p2pTransportLabel">Transport</label>
           <select id="p2pTransportSelect" class="ctrl-select">
-            <option value="webrtc">WebRTC (Online)</option>
-            <option value="local">Local Multi-Tab</option>
+            <option value="webrtc" data-text="p2pOptOnline">Online (Internet)</option>
+            <option value="local" data-text="p2pOptLocal">Same-Browser Tabs</option>
           </select>
         </div>
         <div class="form-row">
@@ -303,6 +306,10 @@
           <button id="spectateRoomBtn" type="button" class="dlg-btn" data-text="spectateRoom">Watch</button>
         </div>
         <div id="p2pRoomInfo" class="score-scope-note"></div>
+        <div id="p2pInviteBox" class="p2p-invite-box" hidden>
+          <div id="p2pQrBox" class="qr-box mini-qr"></div>
+          <button id="p2pCopyLinkBtn" type="button" class="dlg-btn primary" data-text="copyLink">Copy Link</button>
+        </div>
       </div>
 
       <div class="form-row">
@@ -424,7 +431,7 @@
         <a id="offline" href="./offline.html" download="cribbage.html" data-text="download">Download offline HTML</a>
         <p data-text="downloadHelp">Save the current version as an offline HTML file.</p>
         <details id="versions">
-          <summary><span data-text="pastTitle">Version history</span> (<span id="activeVersion" dir="ltr">v001</span>)</summary>
+          <summary><span data-text="pastTitle">Version history</span> (<span id="activeVersion" dir="ltr">v002</span>)</summary>
           <p data-text="pastHint"></p>
           <p id="versionNotice" hidden></p>
           <ul id="pastVersions" class="past-list"></ul>

@@ -1291,7 +1291,7 @@
       hand: ['C5', 'D5', 'S7', 'H8', 'C9', 'D10'],
       oppHand: ['C2', 'D3', 'H4', 'S6', 'HA', 'SK'],
       starter: 'CJ',
-      goodDiscards: [['C9', 'D10'], ['D5', 'D10']]
+      goodDiscards: [['C9', 'D10']]
     },
     {
       id: 'discard-keep-run',
@@ -1306,7 +1306,8 @@
       initialScores: [50, 50],
       hand: ['C4', 'D4', 'H5', 'S6', 'D9', 'CK'],
       oppHand: ['C2', 'D7', 'H8', 'S9', 'HA', 'SJ'],
-      starter: 'D5'
+      starter: 'D5',
+      goodDiscards: [['D9', 'CK']]
     },
     {
       id: 'discard-endgame-pone',
@@ -1321,7 +1322,8 @@
       initialScores: [113, 115],
       hand: ['C5', 'D5', 'S10', 'HJ', 'C2', 'D8'],
       oppHand: ['C3', 'D4', 'H6', 'S7', 'HA', 'SK'],
-      starter: 'H3'
+      starter: 'H3',
+      goodDiscards: [['C2', 'D8']]
     },
     {
       id: 'peg-lead-safe',
@@ -1337,7 +1339,8 @@
       seq: [],
       hand: ['H4', 'C5', 'S9', 'DK'],
       oppHand: ['C10', 'D10', 'H7', 'SA'],
-      starter: 'C2'
+      starter: 'C2',
+      goodPlays: ['H4', 'S9', 'DK']
     },
     {
       id: 'peg-triple-run',
@@ -1353,7 +1356,8 @@
       seq: ['C4', 'D6', 'S3'],
       hand: ['H5', 'C2', 'D9', 'SK'],
       oppHand: ['CA', 'D7', 'H8', 'S10'],
-      starter: 'H2'
+      starter: 'H2',
+      goodPlays: ['H5']
     },
     {
       id: 'peg-31-finish',
@@ -1369,7 +1373,8 @@
       seq: ['C7', 'D4', 'HK'],
       hand: ['S10', 'C2', 'D3', 'H8'],
       oppHand: ['C5', 'D6', 'H9', 'SA'],
-      starter: 'C3'
+      starter: 'C3',
+      goodPlays: ['S10']
     }
   ];
 

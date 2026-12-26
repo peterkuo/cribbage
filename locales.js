@@ -85,7 +85,7 @@ const _baseEn = {
   "tabEval": "Eval",
   "trackerTitle": "4×13 Card Tracker",
   "legendMine": "Hand",
-  "legendCrib": "My Crib",
+  "legendCrib": "My Discard",
   "legendStarter": "Starter",
   "legendP0": "S",
   "legendP1": "N",
@@ -169,7 +169,21 @@ const _baseEn = {
   "ptsFlush": "Flush",
   "ptsNobs": "Nobs",
   "noPoints": "0 pts (19!)",
-  "roomLabel": "Room {code}"
+  "roomLabel": "Room {code}",
+  "p2pOptOnline": "Online (Internet)",
+  "p2pOptLocal": "Same-Browser Tabs",
+  "peerLeftAi": "Opponent left — AI takes over.",
+  "peerDisconnected": "Opponent disconnected — 90s reconnect window…",
+  "peerTimeoutAi": "Reconnect timed out — AI takes over.",
+  "peerReconnected": "Opponent reconnected!",
+  "confirmNewMatch": "Tap ↺ New again to restart this match.",
+  "confirmResetScores": "Tap Reset again to clear scoreboard.",
+  "aiClaimsScore": "AI claims {n} pts",
+  "mugCatchBtn": "Muggins! Catch",
+  "mugAcceptBtn": "Accept",
+  "mugCatchWin": "Muggins! You steal +{n} missed pts!",
+  "mugCatchNone": "AI counted accurately ({n} pts).",
+  "mugMissedChance": "Accepted ({exact} pts — AI had missed +{n})."
 };
 
 const _baseZhTW = {
@@ -339,7 +353,21 @@ const _baseZhTW = {
   "ptsFlush": "同花",
   "ptsNobs": "Nobs",
   "noPoints": "0 分（俗稱 19！）",
-  "roomLabel": "房號 {code}"
+  "roomLabel": "房號 {code}",
+  "p2pOptOnline": "線上連線",
+  "p2pOptLocal": "同瀏覽器多分頁",
+  "peerLeftAi": "對手已離開，由 AI 接手繼續。",
+  "peerDisconnected": "對手斷線，等待 90 秒重連中…",
+  "peerTimeoutAi": "重連逾時，由 AI 接手繼續。",
+  "peerReconnected": "對手已重新連線！",
+  "confirmNewMatch": "再按一次「↺ 新一局」確認重新開局。",
+  "confirmResetScores": "再按一次「歸零」確認清除累計戰績。",
+  "aiClaimsScore": "AI 申報 {n} 分",
+  "mugCatchBtn": "抓漏 Muggins!",
+  "mugAcceptBtn": "接受報分",
+  "mugCatchWin": "抓漏成功！你搶下漏算的 +{n} 分！",
+  "mugCatchNone": "AI 沒有漏算（精確 {n} 分）。",
+  "mugMissedChance": "已接受（精確 {exact} 分，錯過抓漏 +{n} 分）。"
 };
 
 const _baseZhCN = Object.assign({}, _baseZhTW, {

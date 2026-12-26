@@ -40,7 +40,8 @@
     if ((msg.type === 'mp_card_key' && msg.scope !== 'public') ||
         msg.type === 'private_hand' || msg.type === 'mp_hand_private' ||
         msg.type === 'mp_key_handover' || msg.type === 'crib_private' ||
-        msg.type === 'crib_commit_secret') {
+        msg.type === 'crib_commit_secret' ||
+        msg.type === 'undo_request' || msg.type === 'undo_reply') {
       return null;
     }
     if (msg.type === 'state_sync' && msg.state) {
