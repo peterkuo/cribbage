@@ -35,7 +35,7 @@
     <header class="topbar">
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cribbage Classic</h1>
-        <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
+        <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
         <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
@@ -173,6 +173,7 @@
           <!-- Round / Match Over Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <span id="skunkBadge" class="skunk-pill" hidden></span>
               <p id="resultSub" class="result-sub"></p>
@@ -252,7 +253,7 @@
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="target-tag"></span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false" data-text="evalStatusOff">Off</button>
           </div>
           <div id="evalBody" class="eval-box"></div>
         </section>

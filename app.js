@@ -151,6 +151,8 @@
     document.title = t('appTitle');
     const verEl = $('version');
     if (verEl) verEl.textContent = RELEASE + ' by TaiOne';
+    const rClose = $('resultCloseBtn');
+    if (rClose) rClose.setAttribute('aria-label', t('close'));
 
     for (const el of document.querySelectorAll('[data-text]')) {
       const k = el.dataset.text;
@@ -218,6 +220,13 @@
     if (mode === 'local') return localSeat;
     if (mode === 'p2p') return p2p && !p2p.isHost ? 1 : 0;
     return 0;
+  }
+
+  function seatLabel(seat) {
+    if (mode === 'spectate') return seat === 0 ? t('seat0Base') : t('seat1');
+    const youSeat = mode === 'local' ? localSeat : currentViewerSeat();
+    if (seat === 0) return seat === youSeat ? t('seat0') : t('seat0Base');
+    return seat === youSeat ? t('seat1You') : t('seat1');
   }
 
   function clearAiTimer() {
@@ -318,9 +327,9 @@
     if (mode !== 'local') return;
     const c = $('privacyCurtain');
     if (!c) return;
-    $('curtainTitle').textContent = (seat === 0 ? t('seat0') : t('seat1')) + ' — ' + t('phaseDiscard');
+    $('curtainTitle').textContent = seatLabel(seat) + ' — ' + t('phaseDiscard');
     if (gameState && gameState.phase === 'pegging') {
-      $('curtainTitle').textContent = (seat === 0 ? t('seat0') : t('seat1')) + ' — ' + t('phasePegging');
+      $('curtainTitle').textContent = seatLabel(seat) + ' — ' + t('phasePegging');
     }
     c.hidden = false;
   }
@@ -451,7 +460,7 @@
     const oppSeat = viewer === 1 ? 0 : 1;
     const selfSeat = viewer === 1 ? 1 : 0;
     const oppHandCount = gameState.phase === 'discard' ? gameState.hands[oppSeat].length : gameState.pegHands[oppSeat].length;
-    $('seat1Name').textContent = oppSeat === 0 ? t('seat0') : t('seat1');
+    $('seat1Name').textContent = seatLabel(oppSeat);
     $('seat1Role').textContent = mode === 'solo' || mode === 'puzzle' ? `${t('roleAI')} ${t('aiLevel', { n: prefs.level })}` : (mode === 'spectate' ? t('roleSpec') : t('roleHuman'));
     $('seat1Tag').hidden = gameState.dealer !== oppSeat;
     $('seat1Tag').textContent = t('tagDealer');
@@ -465,7 +474,7 @@
 
     // Self seat chip
     const myArr = gameState.phase === 'discard' ? gameState.hands[selfSeat] : gameState.pegHands[selfSeat];
-    $('seat0Name').textContent = selfSeat === 0 ? t('seat0') : t('seat1');
+    $('seat0Name').textContent = seatLabel(selfSeat);
     $('seat0Role').textContent = mode === 'spectate' ? t('roleSpec') : t('roleHuman');
     $('seat0Tag').hidden = gameState.dealer !== selfSeat;
     $('seat0Tag').textContent = t('tagDealer');
@@ -793,12 +802,12 @@
     $('scoreScopeNote').textContent = isM ? t('scoreMulti') : t('scoreSolo');
     $('scoreboardGrid').innerHTML = `
       <div class="sb-cell p0">
-        <span>${escapeHtml(t('seat0'))}</span>
+        <span>${escapeHtml(seatLabel(0))}</span>
         <span class="sb-score">${gameState.scores[0]}</span>
         <span>${t('winLabel')} ${stats.wins} · ${t('skunkCount')} ${stats.skunks}</span>
       </div>
       <div class="sb-cell p1">
-        <span>${escapeHtml(t('seat1'))}</span>
+        <span>${escapeHtml(seatLabel(1))}</span>
         <span class="sb-score">${gameState.scores[1]}</span>
         <span>${t('lossLabel')} ${stats.losses} · 2×S ${stats.doubleSkunks}</span>
       </div>`;
@@ -841,7 +850,7 @@
       const a = items[i];
       const li = document.createElement('li');
       let left = '', right = '';
-      const who = a.seat === 0 ? 'S' : 'N';
+      const who = seatLabel(a.seat);
       if (a.type === 'discard') {
         left = `${who} → Crib`;
         const hiddenDiscard = !canSeeDiscards && (curtainOpen || a.seat !== viewer || !Array.isArray(a.cards) || a.cards.length === 0);
@@ -862,34 +871,41 @@
   function renderEval(vis) {
     const box = $('evalBody');
     const mobBar = $('mobileEvalBar');
+    const pill = $('evalStatusTag');
+    const setPill = on => {
+      if (!pill) return;
+      pill.textContent = on ? t('evalStatusOn') : t('evalStatusOff');
+      pill.setAttribute('aria-pressed', String(on));
+      pill.classList.toggle('on', on);
+    };
     if (!evalEnabled) {
-      $('evalStatusTag').textContent = '';
+      setPill(false);
       box.innerHTML = `<p>${escapeHtml(t('evalOff'))}</p>`;
       mobBar.hidden = true;
       return;
     }
     if (!canUseEval()) {
-      $('evalStatusTag').textContent = '';
+      setPill(false);
       box.innerHTML = `<p>${escapeHtml(t('evalMultiLocked'))}</p>`;
       mobBar.hidden = true;
       return;
     }
     if (!vis) {
-      $('evalStatusTag').textContent = '';
+      setPill(true);
       box.innerHTML = `<p>${escapeHtml(t('evalEmpty'))}</p>`;
       mobBar.hidden = true;
       return;
     }
     const ev = CA.evaluatePosition(vis);
     if (!ev || (ev.phase === 'discard' && !ev.candidates.length)) {
-      $('evalStatusTag').textContent = '';
+      setPill(true);
       box.innerHTML = `<p>${escapeHtml(t('evalEmpty'))}</p>`;
       mobBar.hidden = true;
       return;
     }
+    setPill(true);
     if (ev.phase === 'discard') {
-      $('evalStatusTag').textContent = t('evalDiscardNote');
-      box.innerHTML = ev.candidates.slice(0, 3).map((c, idx) => `
+      box.innerHTML = `<p class="eval-note">${escapeHtml(t('evalDiscardNote'))}</p>` + ev.candidates.slice(0, 3).map((c, idx) => `
         <div class="eval-row ${idx === 0 ? 'best' : ''}">
           <div class="eval-row-top">
             <span>#${idx + 1} Drop ${c.discard.map(CC.cardLabel).join(' ')}</span>
@@ -901,8 +917,7 @@
       mobBar.hidden = false;
       mobBar.textContent = `◎ Drop ${top.discard.map(CC.cardLabel).join(' ')} (${top.netEV.toFixed(1)} EV)`;
     } else if (ev.phase === 'pegging') {
-      $('evalStatusTag').textContent = t('evalPegNote');
-      box.innerHTML = ev.candidates.slice(0, 4).map((c, idx) => `
+      box.innerHTML = `<p class="eval-note">${escapeHtml(t('evalPegNote'))}</p>` + ev.candidates.slice(0, 4).map((c, idx) => `
         <div class="eval-row ${idx === 0 ? 'best' : ''}">
           <div class="eval-row-top">
             <span>#${idx + 1} ${CC.cardLabel(c.card)} → ${c.newCount}</span>
@@ -914,11 +929,10 @@
       mobBar.hidden = top == null;
       if (top) mobBar.textContent = `◎ Play ${CC.cardLabel(top.card)} (+${top.immediatePts} / ${top.netEV.toFixed(1)} EV)`;
     } else if (ev.phase === 'show') {
-      $('evalStatusTag').textContent = t('evalShowNote');
       const info = CC.currentShowStepInfo(gameState);
       if (info && !(activePuzzle && activePuzzle.kind === 'counting')) {
         const ex = CC.scoreHand(info.cards, gameState.starter, info.isCrib);
-        box.innerHTML = `<div class="eval-row best"><div class="eval-row-top"><span>${escapeHtml(info.kind)}</span><strong>${ex.total} pts</strong></div><div class="show-breakdown">${formatBreakdownChips(ex)}</div></div>`;
+        box.innerHTML = `<p class="eval-note">${escapeHtml(t('evalShowNote'))}</p><div class="eval-row best"><div class="eval-row-top"><span>${escapeHtml(info.kind)}</span><strong>${ex.total} pts</strong></div><div class="show-breakdown">${formatBreakdownChips(ex)}</div></div>`;
         mobBar.hidden = false;
         mobBar.textContent = `◎ ${ex.total} pts`;
       } else {
@@ -937,7 +951,7 @@
     ov.hidden = false;
     const isMatch = gameState.phase === 'match_over';
     if (isMatch) {
-      $('resultHeadline').textContent = `${gameState.winner === 0 ? t('seat0') : t('seat1')} Wins!`;
+      $('resultHeadline').textContent = `${seatLabel(gameState.winner)} Wins!`;
       $('resultNextBtn').textContent = t('newMatch');
       const sk = $('skunkBadge');
       if (gameState.skunkLevel === 2) { sk.hidden = false; sk.textContent = t('doubleSkunkMsg'); }
@@ -952,10 +966,10 @@
     const rc = $('resultCrypto');
     if (sraVerifiedText) { rc.hidden = false; rc.textContent = sraVerifiedText; } else { rc.hidden = true; }
     $('resultScores').innerHTML = `
-      <div class="rs-box"><span>${escapeHtml(t('seat0'))}</span><strong>${gameState.scores[0]}</strong></div>
-      <div class="rs-box"><span>${escapeHtml(t('seat1'))}</span><strong>${gameState.scores[1]}</strong></div>`;
+      <div class="rs-box"><span>${escapeHtml(seatLabel(0))}</span><strong>${gameState.scores[0]}</strong></div>
+      <div class="rs-box"><span>${escapeHtml(seatLabel(1))}</span><strong>${gameState.scores[1]}</strong></div>`;
     $('showdownDetails').innerHTML = gameState.showResults.map(r => {
-      const who = r.seat === 0 ? t('seat0') : t('seat1');
+      const who = seatLabel(r.seat);
       const tag = r.kind === 'crib' ? 'Crib' : 'Hand';
       return `<div class="sd-row"><strong>${escapeHtml(who)} ${tag}</strong>: ${r.cards.map(CC.cardLabel).join(' ')} + ${CC.cardLabel(r.starter)} → <strong>${r.exactTotal} pts</strong>${r.mugginsAwarded ? ` (Muggins +${r.mugginsAwarded})` : ''}</div>`;
     }).join('');
@@ -1311,14 +1325,14 @@
       renderAll();
       return;
     }
-    if (evalEnabled && !matchMedia('(max-width: 860px)').matches) {
+    if (evalEnabled && !matchMedia('(max-width: 959px)').matches) {
       switchSideOrMobileTab('eval');
     }
     renderAll();
   }
 
   function switchSideOrMobileTab(tab) {
-    const isMob = matchMedia('(max-width: 860px)').matches;
+    const isMob = matchMedia('(max-width: 959px)').matches;
     if (isMob) {
       $('workspace').dataset.tab = tab;
       for (const b of document.querySelectorAll('.mob-tab')) {
@@ -1677,6 +1691,8 @@
     $('redoBtn').onclick = doRedo;
     $('evalToggleBtn').onclick = toggleEval;
     $('mobEvalBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
+    $('modeBadge').onclick = openModeDialog;
     const requestNewMatch = () => {
       const inProgress = gameState && gameState.phase !== 'match_over' &&
         (gameState.round > 1 || (Array.isArray(gameState.actionLog) && gameState.actionLog.length > 0));
@@ -1699,6 +1715,7 @@
       startMatch({ freshMatch: fresh, mode: mode === 'puzzle' ? 'solo' : mode });
     };
     $('resultReplayBtn').onclick = () => { replayHidden = true; renderAll(); };
+    $('resultCloseBtn').onclick = () => { replayHidden = true; renderAll(); };
     $('modeBtn').onclick = openModeDialog;
     $('mobModeBtn').onclick = openModeDialog;
     $('curtainRevealBtn').onclick = hidePrivacyCurtain;

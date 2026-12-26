@@ -112,9 +112,11 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .brand-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; }
 .app-title { margin: 0; font-size: 1.06rem; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em; }
 .mode-badge {
-  font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 999px;
-  background: var(--surface-2); color: var(--accent); border: 1px solid var(--line); white-space: nowrap;
+  font-size: 0.71rem; font-weight: 700; padding: 3px 8px; min-height: 26px; border-radius: 999px;
+  background: var(--surface-2); color: var(--accent); border: 1px solid var(--line);
+  white-space: nowrap; cursor: pointer;
 }
+.mode-badge:hover { background: var(--surface); border-color: var(--accent); }
 .version-tag { font-size: 0.73rem; color: var(--muted); white-space: nowrap; user-select: text; cursor: text; }
 .top-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .ctrl-select {
@@ -249,6 +251,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   background: var(--gold); color: #241e12; font-size: 0.64rem; font-weight: 800;
   padding: 1px 6px; border-radius: 999px; white-space: nowrap;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
 }
 .peg-zone {
   flex: 1; min-width: 0; max-width: 440px;
@@ -279,10 +282,12 @@ button, select, input, textarea { font: inherit; color: inherit; }
   position: absolute; top: -8px; right: -4px;
   background: var(--gold); color: #241e12; font-size: 0.65rem; font-weight: 800;
   padding: 1px 4px; border-radius: 999px;
+  pointer-events: none;
 }
 .peg-seat-dot {
   position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
   width: 8px; height: 8px; border-radius: 50%; border: 1px solid #fff;
+  pointer-events: none;
 }
 .peg-seat-dot.s0 { background: var(--p0-color); }
 .peg-seat-dot.s1 { background: var(--p1-color); }
@@ -359,7 +364,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   transition: transform 140ms ease, filter 140ms ease;
   touch-action: manipulation;
 }
-.card-btn .pcard-svg { width: 100%; height: 100%; display: block; border-radius: 7px; }
+.card-btn .pcard-svg { width: 100%; height: 100%; display: block; border-radius: 7px; pointer-events: none; }
 .card-btn.selected { transform: translateY(-14px); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.32)); }
 .card-btn.hinted { transform: translateY(-6px); filter: drop-shadow(0 0 8px rgba(102, 217, 152, 0.75)); }
 .card-btn.illegal { opacity: 0.42; filter: grayscale(0.45); }
@@ -390,11 +395,17 @@ button, select, input, textarea { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: center; padding: 14px;
 }
 .result-card {
+  position: relative;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line);
   border-radius: 16px; padding: 16px 18px; width: 100%; max-width: 480px; max-height: 92%; overflow-y: auto;
   display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
-.result-title { margin: 0; font-size: 1.2rem; }
+.result-close-btn {
+  position: absolute; top: 10px; inset-inline-end: 10px;
+  width: 34px; height: 34px; min-width: 34px; min-height: 34px;
+  font-size: 1.05rem;
+}
+.result-title { margin: 0; font-size: 1.2rem; padding-inline-end: 40px; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .skunk-pill {
   display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
@@ -491,6 +502,14 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .record-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .record-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .record-list li { padding: 4px 7px; border-radius: 6px; background: var(--surface-2); display: flex; justify-content: space-between; gap: 6px; }
+.status-pill {
+  font-size: 0.72rem; font-weight: 700; padding: 3px 9px; min-height: 26px; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  cursor: pointer; white-space: nowrap;
+}
+.status-pill:hover { border-color: var(--accent); color: var(--ink); }
+.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #9ecbb1; }
+.eval-note { margin: 0; font-size: 0.72rem; color: var(--muted); }
 .eval-box { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; }
 .eval-row {
   padding: 7px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line);
@@ -577,8 +596,63 @@ button, select, input, textarea { font: inherit; color: inherit; }
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); max-width: 90vw; text-align: center;
 }
 
-/* Mobile Responsive Layout (390x844 Full-Viewport Table + 4 Light Tabs) */
-@media (max-width: 860px) {
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lang-select { flex: 1 1 auto; min-width: 0; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  .table-felt { gap: 8px; padding: 10px 14px 12px; }
+  .crib-board-svg { max-height: clamp(76px, 12.5vh, 106px); }
+  .arena-grid { gap: clamp(14px, 2vw, 28px); }
+  .starter-slot { width: clamp(76px, min(8vw, 11.5vh), 108px); height: auto; aspect-ratio: 70 / 100; }
+  .peg-zone { max-width: 580px; padding: 10px 14px; }
+  .peg-count-num { font-size: clamp(1.55rem, 2.2vw, 1.9rem); }
+  .peg-cards-row { min-height: clamp(92px, 14vh, 128px); }
+  .peg-card-wrap { width: clamp(64px, min(6.6vw, 10.5vh), 92px); height: auto; aspect-ratio: 70 / 100; }
+  .crib-stack { min-height: clamp(68px, 10vh, 96px); min-width: 88px; }
+  .crib-mini-card { width: clamp(48px, min(4.8vw, 8vh), 68px); height: auto; aspect-ratio: 70 / 100; }
+  .show-panel { max-width: 680px; padding: 10px 14px; }
+  .show-card-item { width: clamp(66px, min(6.8vw, 10.5vh), 96px); height: auto; aspect-ratio: 70 / 100; }
+  .player-hand { gap: 8px; min-height: clamp(132px, 21vh, 192px); padding: 14px 4px 4px; }
+  .card-btn { width: clamp(80px, min(9.2vw, 14.5vh), 124px); height: auto; aspect-ratio: 70 / 100; }
+  .hand-actions .act-btn { min-height: 42px; padding: 0 18px; }
+  .side-toolbar { gap: 4px; }
+  .undo-group { flex: 1 0 auto; }
+  .side-toolbar > .tool-btn { flex: 1 1 auto; padding: 0 7px; font-size: 0.78rem; min-width: 0; }
+}
+
+/* Mobile Responsive Layout (<=959px Full-Viewport Table + 4 Light Tabs) */
+@media (max-width: 959px) {
   .topbar { padding: 4px 8px 5px; gap: 4px; flex-wrap: wrap; }
   .brand-row { gap: 5px; flex: 1 1 auto; }
   .app-title { font-size: 0.96rem; }
@@ -630,7 +704,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
     <header class="topbar">
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cribbage Classic</h1>
-        <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
+        <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
         <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
@@ -768,6 +842,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
           <!-- Round / Match Over Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <span id="skunkBadge" class="skunk-pill" hidden></span>
               <p id="resultSub" class="result-sub"></p>
@@ -847,7 +922,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="target-tag"></span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false" data-text="evalStatusOff">Off</button>
           </div>
           <div id="evalBody" class="eval-box"></div>
         </section>
@@ -1136,8 +1211,10 @@ const _baseEn = {
   "resetScores": "Reset",
   "scoreSolo": "Solo record (saved locally)",
   "scoreMulti": "Multiplayer record (saved locally)",
-  "seat0": "South",
+  "seat0": "South (You)",
+  "seat0Base": "South",
   "seat1": "North",
+  "seat1You": "North (You)",
   "roleHuman": "Human",
   "roleAI": "AI",
   "roleSpec": "Spec",
@@ -1167,6 +1244,8 @@ const _baseEn = {
   "recordIO": "Import / Export",
   "puzzlesBtn": "Puzzles (10)",
   "evalTitle": "◎ Evaluation",
+  "evalStatusOff": "Off",
+  "evalStatusOn": "On",
   "evalOff": "Eval is off. Tap ◎ Eval to analyze.",
   "evalMultiLocked": "Multiplayer Eval requires consent in ☰ Mode.",
   "evalEmpty": "No active decision to evaluate right now.",
@@ -1321,7 +1400,9 @@ const _baseZhTW = {
   "scoreSolo": "單人紀錄（存於本機）",
   "scoreMulti": "多人紀錄（存於本機）",
   "seat0": "南家（你）",
+  "seat0Base": "南家",
   "seat1": "北家",
+  "seat1You": "北家（你）",
   "roleHuman": "真人",
   "roleAI": "AI",
   "roleSpec": "觀戰",
@@ -1351,6 +1432,8 @@ const _baseZhTW = {
   "recordIO": "匯入／匯出",
   "puzzlesBtn": "題庫 (10)",
   "evalTitle": "◎ 即時評估",
+  "evalStatusOff": "關閉",
+  "evalStatusOn": "分析中",
   "evalOff": "評估已關閉，點擊「◎ 評估」開始分析。",
   "evalMultiLocked": "多人對戰請先在「☰ 模式」勾選同意開啟評估。",
   "evalEmpty": "目前階段無需決策。",
@@ -1501,7 +1584,9 @@ const _baseZhCN = Object.assign({}, _baseZhTW, {
   "scoreSolo": "单人记录（存于本机）",
   "scoreMulti": "多人记录（存于本机）",
   "seat0": "南家（你）",
+  "seat0Base": "南家",
   "seat1": "北家",
+  "seat1You": "北家（你）",
   "roleHuman": "真人",
   "roleSpec": "观战",
   "tagDealer": "庄",
@@ -1527,6 +1612,8 @@ const _baseZhCN = Object.assign({}, _baseZhTW, {
   "recordIO": "导入／导出",
   "puzzlesBtn": "题库 (10)",
   "evalTitle": "◎ 实时评估",
+  "evalStatusOff": "关闭",
+  "evalStatusOn": "分析中",
   "evalOff": "评估已关闭，点击“◎ 评估”开始分析。",
   "evalMultiLocked": "多人对战请先在“☰ 模式”勾选同意开启评估。",
   "evalEmpty": "当前阶段无需决策。",
@@ -1612,6 +1699,8 @@ const messages = {
     name: '日本語', appTitle: 'クリベッジ', help: 'ヘルプ', close: '閉じる',
     language: '言語', auto: '自動検出', share: '共有',
     modeSolo: 'AI対戦', modeLocal: 'パス＆プレイ', modeP2P: 'オンライン',
+    seat0: '南（あなた）', seat0Base: '南', seat1: '北', seat1You: '北（あなた）',
+    evalStatusOff: 'オフ', evalStatusOn: '分析中',
     tabTable: '卓', tabTracker: '記録表', tabRecord: '棋譜', tabEval: '評価',
     undo: '↶ 戻す', forward: '↷ 進む', evalBtn: '◎ 評価', newRound: '↺ 新局', modeMenu: '☰ モード',
     discardBtn: 'クリブへ捨てる', playBtn: '出す', goBtn: 'Go!',
@@ -1625,6 +1714,8 @@ const messages = {
     name: '한국어', appTitle: '크리비지', help: '도움말', close: '닫기',
     language: '언어', auto: '자동 감지', share: '공유',
     modeSolo: 'AI 대전', modeLocal: '기기 공유', modeP2P: '온라인',
+    seat0: '남(나)', seat0Base: '남', seat1: '북', seat1You: '북(나)',
+    evalStatusOff: '꺼짐', evalStatusOn: '분석 중',
     tabTable: '테이블', tabTracker: '추적', tabRecord: '기록', tabEval: '평가',
     undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newRound: '↺ 새 판', modeMenu: '☰ 모드',
     discardBtn: '크립에 버리기', playBtn: '내기', goBtn: 'Go!',
@@ -1638,6 +1729,8 @@ const messages = {
     name: 'Español', appTitle: 'Cribbage Clásico', help: 'Ayuda', close: 'Cerrar',
     language: 'Idioma', auto: 'Automático', share: 'Compartir',
     modeSolo: 'Contra IA', modeLocal: 'Mismo dispositivo', modeP2P: 'En línea',
+    seat0: 'Sur (Tú)', seat0Base: 'Sur', seat1: 'Norte', seat1You: 'Norte (Tú)',
+    evalStatusOff: 'Apag.', evalStatusOn: 'Activa',
     tabTable: 'Mesa', tabTracker: 'Registro', tabRecord: 'Historial', tabEval: 'Eval',
     undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', newRound: '↺ Nueva', modeMenu: '☰ Modo',
     discardBtn: 'Descartar', playBtn: 'Jugar', goBtn: '¡Go!',
@@ -1651,6 +1744,8 @@ const messages = {
     name: 'Português', appTitle: 'Cribbage Clássico', help: 'Ajuda', close: 'Fechar',
     language: 'Idioma', auto: 'Automático', share: 'Compartilhar',
     modeSolo: 'Contra IA', modeLocal: 'Mesmo aparelho', modeP2P: 'Online',
+    seat0: 'Sul (Você)', seat0Base: 'Sul', seat1: 'Norte', seat1You: 'Norte (Você)',
+    evalStatusOff: 'Off', evalStatusOn: 'Ativa',
     tabTable: 'Mesa', tabTracker: 'Rastrear', tabRecord: 'Registro', tabEval: 'Aval',
     undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Aval', newRound: '↺ Nova', modeMenu: '☰ Modo',
     discardBtn: 'Descartar', playBtn: 'Jogar', goBtn: 'Go!',
@@ -1664,6 +1759,8 @@ const messages = {
     name: 'Français', appTitle: 'Cribbage Classique', help: 'Aide', close: 'Fermer',
     language: 'Langue', auto: 'Automatique', share: 'Partager',
     modeSolo: 'Solo vs IA', modeLocal: 'À deux', modeP2P: 'En ligne',
+    seat0: 'Sud (Vous)', seat0Base: 'Sud', seat1: 'Nord', seat1You: 'Nord (Vous)',
+    evalStatusOff: 'Arrêt', evalStatusOn: 'Active',
     tabTable: 'Table', tabTracker: 'Suivi', tabRecord: 'Historique', tabEval: 'Éval',
     undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newRound: '↺ Nouveau', modeMenu: '☰ Mode',
     discardBtn: 'Défausser', playBtn: 'Jouer', goBtn: 'Go !',
@@ -1677,6 +1774,8 @@ const messages = {
     name: 'Deutsch', appTitle: 'Cribbage Klassisch', help: 'Hilfe', close: 'Schließen',
     language: 'Sprache', auto: 'Automatisch', share: 'Teilen',
     modeSolo: 'Gegen KI', modeLocal: 'Am Gerät', modeP2P: 'Online',
+    seat0: 'Süd (Du)', seat0Base: 'Süd', seat1: 'Nord', seat1You: 'Nord (Du)',
+    evalStatusOff: 'Aus', evalStatusOn: 'Aktiv',
     tabTable: 'Tisch', tabTracker: 'Tracker', tabRecord: 'Verlauf', tabEval: 'Bewert.',
     undo: '↶ Zurück', forward: '↷ Vor', evalBtn: '◎ Bewert.', newRound: '↺ Neu', modeMenu: '☰ Modus',
     discardBtn: 'Ablegen', playBtn: 'Spielen', goBtn: 'Go!',
@@ -1690,6 +1789,8 @@ const messages = {
     name: 'Italiano', appTitle: 'Cribbage Classico', help: 'Aiuto', close: 'Chiudi',
     language: 'Lingua', auto: 'Automatico', share: 'Condividi',
     modeSolo: 'Contro IA', modeLocal: 'Stesso disp.', modeP2P: 'Online',
+    seat0: 'Sud (Tu)', seat0Base: 'Sud', seat1: 'Nord', seat1You: 'Nord (Tu)',
+    evalStatusOff: 'Off', evalStatusOn: 'Attiva',
     tabTable: 'Tavolo', tabTracker: 'Traccia', tabRecord: 'Storico', tabEval: 'Valut.',
     undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Valut.', newRound: '↺ Nuova', modeMenu: '☰ Modo',
     discardBtn: 'Scarta', playBtn: 'Gioca', goBtn: 'Go!',
@@ -1703,6 +1804,8 @@ const messages = {
     name: 'Русский', appTitle: 'Криббидж', help: 'Справка', close: 'Закрыть',
     language: 'Язык', auto: 'Авто', share: 'Поделиться',
     modeSolo: 'Против ИИ', modeLocal: 'Вдвоём', modeP2P: 'Онлайн',
+    seat0: 'Юг (Вы)', seat0Base: 'Юг', seat1: 'Север', seat1You: 'Север (Вы)',
+    evalStatusOff: 'Выкл', evalStatusOn: 'Вкл',
     tabTable: 'Стол', tabTracker: 'Трекер', tabRecord: 'Запись', tabEval: 'Оценка',
     undo: '↶ Назад', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newRound: '↺ Новая', modeMenu: '☰ Режим',
     discardBtn: 'Сбросить', playBtn: 'Сыграть', goBtn: 'Go!',
@@ -1716,6 +1819,8 @@ const messages = {
     name: 'Türkçe', appTitle: 'Klasik Cribbage', help: 'Yardım', close: 'Kapat',
     language: 'Dil', auto: 'Otomatik', share: 'Paylaş',
     modeSolo: 'Yapay Zekâ', modeLocal: 'Aynı cihaz', modeP2P: 'Çevrimiçi',
+    seat0: 'Güney (Sen)', seat0Base: 'Güney', seat1: 'Kuzey', seat1You: 'Kuzey (Sen)',
+    evalStatusOff: 'Kapalı', evalStatusOn: 'Açık',
     tabTable: 'Masa', tabTracker: 'Takip', tabRecord: 'Kayıt', tabEval: 'Değerl.',
     undo: '↶ Geri', forward: '↷ İleri', evalBtn: '◎ Değerl.', newRound: '↺ Yeni', modeMenu: '☰ Mod',
     discardBtn: 'At', playBtn: 'Oyna', goBtn: 'Go!',
@@ -1729,6 +1834,8 @@ const messages = {
     name: 'العربية', appTitle: 'كريبيج الكلاسيكية', help: 'مساعدة', close: 'إغلاق',
     language: 'اللغة', auto: 'تلقائي', share: 'مشاركة',
     modeSolo: 'ضد الذكاء', modeLocal: 'نفس الجهاز', modeP2P: 'عبر الإنترنت',
+    seat0: 'الجنوب (أنت)', seat0Base: 'الجنوب', seat1: 'الشمال', seat1You: 'الشمال (أنت)',
+    evalStatusOff: 'إيقاف', evalStatusOn: 'تحليل',
     tabTable: 'الطاولة', tabTracker: 'المتتبع', tabRecord: 'السجل', tabEval: 'التقييم',
     undo: '↶ تراجع', forward: '↷ تقدم', evalBtn: '◎ تقييم', newRound: '↺ جديد', modeMenu: '☰ الوضع',
     discardBtn: 'استبعاد', playBtn: 'لعب', goBtn: 'Go!',
@@ -1742,6 +1849,8 @@ const messages = {
     name: 'हिन्दी', appTitle: 'क्रिबेज क्लासिक', help: 'मदद', close: 'बंद करें',
     language: 'भाषा', auto: 'स्वतः', share: 'साझा करें',
     modeSolo: 'AI बनाम', modeLocal: 'पास और प्ले', modeP2P: 'ऑनलाइन',
+    seat0: 'दक्षिण (आप)', seat0Base: 'दक्षिण', seat1: 'उत्तर', seat1You: 'उत्तर (आप)',
+    evalStatusOff: 'बंद', evalStatusOn: 'चालू',
     tabTable: 'मेज़', tabTracker: 'ट्रैकर', tabRecord: 'रिकॉर्ड', tabEval: 'मूल्यांकन',
     undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newRound: '↺ नया', modeMenu: '☰ मोड',
     discardBtn: 'छोड़ें', playBtn: 'चलें', goBtn: 'Go!',
@@ -1755,6 +1864,8 @@ const messages = {
     name: 'বাংলা', appTitle: 'ক্রিবেজ ক্লাসিক', help: 'সাহায্য', close: 'বন্ধ',
     language: 'ভাষা', auto: 'স্বয়ংক্রিয়', share: 'শেয়ার',
     modeSolo: 'AI এর সাথে', modeLocal: 'একই ডিভাইস', modeP2P: 'অনলাইন',
+    seat0: 'দক্ষিণ (আপনি)', seat0Base: 'দক্ষিণ', seat1: 'উত্তর', seat1You: 'উত্তর (আপনি)',
+    evalStatusOff: 'বন্ধ', evalStatusOn: 'চালু',
     tabTable: 'টেবিল', tabTracker: 'ট্র্যাকার', tabRecord: 'রেকর্ড', tabEval: 'মূল্যায়ন',
     undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে', evalBtn: '◎ মূল্যায়ন', newRound: '↺ নতুন', modeMenu: '☰ মোড',
     discardBtn: 'ফেলে দিন', playBtn: 'খেলুন', goBtn: 'Go!',
@@ -1768,6 +1879,8 @@ const messages = {
     name: 'Bahasa Indonesia', appTitle: 'Cribbage Klasik', help: 'Bantuan', close: 'Tutup',
     language: 'Bahasa', auto: 'Otomatis', share: 'Bagikan',
     modeSolo: 'Lawan AI', modeLocal: 'Satu perangkat', modeP2P: 'Online',
+    seat0: 'Selatan (Anda)', seat0Base: 'Selatan', seat1: 'Utara', seat1You: 'Utara (Anda)',
+    evalStatusOff: 'Mati', evalStatusOn: 'Aktif',
     tabTable: 'Meja', tabTracker: 'Pelacak', tabRecord: 'Catatan', tabEval: 'Evaluasi',
     undo: '↶ Urung', forward: '↷ Maju', evalBtn: '◎ Evaluasi', newRound: '↺ Baru', modeMenu: '☰ Mode',
     discardBtn: 'Buang', playBtn: 'Main', goBtn: 'Go!',
@@ -1781,6 +1894,8 @@ const messages = {
     name: 'Tiếng Việt', appTitle: 'Bài Cribbage', help: 'Trợ giúp', close: 'Đóng',
     language: 'Ngôn ngữ', auto: 'Tự động', share: 'Chia sẻ',
     modeSolo: 'Đấu AI', modeLocal: 'Cùng máy', modeP2P: 'Trực tuyến',
+    seat0: 'Nam (Bạn)', seat0Base: 'Nam', seat1: 'Bắc', seat1You: 'Bắc (Bạn)',
+    evalStatusOff: 'Tắt', evalStatusOn: 'Bật',
     tabTable: 'Bàn', tabTracker: 'Theo dõi', tabRecord: 'Lịch sử', tabEval: 'Đánh giá',
     undo: '↶ Hoàn tác', forward: '↷ Tiến tới', evalBtn: '◎ Đánh giá', newRound: '↺ Mới', modeMenu: '☰ Chế độ',
     discardBtn: 'Bỏ bài', playBtn: 'Đánh', goBtn: 'Go!',
@@ -1794,6 +1909,8 @@ const messages = {
     name: 'ไทย', appTitle: 'คริบเบจ', help: 'ช่วยเหลือ', close: 'ปิด',
     language: 'ภาษา', auto: 'อัตโนมัติ', share: 'แชร์',
     modeSolo: 'เล่นกับ AI', modeLocal: 'เครื่องเดียวกัน', modeP2P: 'ออนไลน์',
+    seat0: 'ใต้ (คุณ)', seat0Base: 'ใต้', seat1: 'เหนือ', seat1You: 'เหนือ (คุณ)',
+    evalStatusOff: 'ปิด', evalStatusOn: 'เปิด',
     tabTable: 'โต๊ะ', tabTracker: 'ตัวนับไพ่', tabRecord: 'บันทึก', tabEval: 'ประเมิน',
     undo: '↶ ย้อนกลับ', forward: '↷ ไปข้างหน้า', evalBtn: '◎ ประเมิน', newRound: '↺ เริ่มใหม่', modeMenu: '☰ โหมด',
     discardBtn: 'ทิ้งไพ่', playBtn: 'ลงไพ่', goBtn: 'Go!',
@@ -5185,6 +5302,8 @@ if (typeof module !== 'undefined' && module.exports) {
     document.title = t('appTitle');
     const verEl = $('version');
     if (verEl) verEl.textContent = RELEASE + ' by TaiOne';
+    const rClose = $('resultCloseBtn');
+    if (rClose) rClose.setAttribute('aria-label', t('close'));
 
     for (const el of document.querySelectorAll('[data-text]')) {
       const k = el.dataset.text;
@@ -5252,6 +5371,13 @@ if (typeof module !== 'undefined' && module.exports) {
     if (mode === 'local') return localSeat;
     if (mode === 'p2p') return p2p && !p2p.isHost ? 1 : 0;
     return 0;
+  }
+
+  function seatLabel(seat) {
+    if (mode === 'spectate') return seat === 0 ? t('seat0Base') : t('seat1');
+    const youSeat = mode === 'local' ? localSeat : currentViewerSeat();
+    if (seat === 0) return seat === youSeat ? t('seat0') : t('seat0Base');
+    return seat === youSeat ? t('seat1You') : t('seat1');
   }
 
   function clearAiTimer() {
@@ -5352,9 +5478,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (mode !== 'local') return;
     const c = $('privacyCurtain');
     if (!c) return;
-    $('curtainTitle').textContent = (seat === 0 ? t('seat0') : t('seat1')) + ' — ' + t('phaseDiscard');
+    $('curtainTitle').textContent = seatLabel(seat) + ' — ' + t('phaseDiscard');
     if (gameState && gameState.phase === 'pegging') {
-      $('curtainTitle').textContent = (seat === 0 ? t('seat0') : t('seat1')) + ' — ' + t('phasePegging');
+      $('curtainTitle').textContent = seatLabel(seat) + ' — ' + t('phasePegging');
     }
     c.hidden = false;
   }
@@ -5485,7 +5611,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const oppSeat = viewer === 1 ? 0 : 1;
     const selfSeat = viewer === 1 ? 1 : 0;
     const oppHandCount = gameState.phase === 'discard' ? gameState.hands[oppSeat].length : gameState.pegHands[oppSeat].length;
-    $('seat1Name').textContent = oppSeat === 0 ? t('seat0') : t('seat1');
+    $('seat1Name').textContent = seatLabel(oppSeat);
     $('seat1Role').textContent = mode === 'solo' || mode === 'puzzle' ? `${t('roleAI')} ${t('aiLevel', { n: prefs.level })}` : (mode === 'spectate' ? t('roleSpec') : t('roleHuman'));
     $('seat1Tag').hidden = gameState.dealer !== oppSeat;
     $('seat1Tag').textContent = t('tagDealer');
@@ -5499,7 +5625,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // Self seat chip
     const myArr = gameState.phase === 'discard' ? gameState.hands[selfSeat] : gameState.pegHands[selfSeat];
-    $('seat0Name').textContent = selfSeat === 0 ? t('seat0') : t('seat1');
+    $('seat0Name').textContent = seatLabel(selfSeat);
     $('seat0Role').textContent = mode === 'spectate' ? t('roleSpec') : t('roleHuman');
     $('seat0Tag').hidden = gameState.dealer !== selfSeat;
     $('seat0Tag').textContent = t('tagDealer');
@@ -5827,12 +5953,12 @@ if (typeof module !== 'undefined' && module.exports) {
     $('scoreScopeNote').textContent = isM ? t('scoreMulti') : t('scoreSolo');
     $('scoreboardGrid').innerHTML = `
       <div class="sb-cell p0">
-        <span>${escapeHtml(t('seat0'))}</span>
+        <span>${escapeHtml(seatLabel(0))}</span>
         <span class="sb-score">${gameState.scores[0]}</span>
         <span>${t('winLabel')} ${stats.wins} · ${t('skunkCount')} ${stats.skunks}</span>
       </div>
       <div class="sb-cell p1">
-        <span>${escapeHtml(t('seat1'))}</span>
+        <span>${escapeHtml(seatLabel(1))}</span>
         <span class="sb-score">${gameState.scores[1]}</span>
         <span>${t('lossLabel')} ${stats.losses} · 2×S ${stats.doubleSkunks}</span>
       </div>`;
@@ -5875,7 +6001,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const a = items[i];
       const li = document.createElement('li');
       let left = '', right = '';
-      const who = a.seat === 0 ? 'S' : 'N';
+      const who = seatLabel(a.seat);
       if (a.type === 'discard') {
         left = `${who} → Crib`;
         const hiddenDiscard = !canSeeDiscards && (curtainOpen || a.seat !== viewer || !Array.isArray(a.cards) || a.cards.length === 0);
@@ -5896,34 +6022,41 @@ if (typeof module !== 'undefined' && module.exports) {
   function renderEval(vis) {
     const box = $('evalBody');
     const mobBar = $('mobileEvalBar');
+    const pill = $('evalStatusTag');
+    const setPill = on => {
+      if (!pill) return;
+      pill.textContent = on ? t('evalStatusOn') : t('evalStatusOff');
+      pill.setAttribute('aria-pressed', String(on));
+      pill.classList.toggle('on', on);
+    };
     if (!evalEnabled) {
-      $('evalStatusTag').textContent = '';
+      setPill(false);
       box.innerHTML = `<p>${escapeHtml(t('evalOff'))}</p>`;
       mobBar.hidden = true;
       return;
     }
     if (!canUseEval()) {
-      $('evalStatusTag').textContent = '';
+      setPill(false);
       box.innerHTML = `<p>${escapeHtml(t('evalMultiLocked'))}</p>`;
       mobBar.hidden = true;
       return;
     }
     if (!vis) {
-      $('evalStatusTag').textContent = '';
+      setPill(true);
       box.innerHTML = `<p>${escapeHtml(t('evalEmpty'))}</p>`;
       mobBar.hidden = true;
       return;
     }
     const ev = CA.evaluatePosition(vis);
     if (!ev || (ev.phase === 'discard' && !ev.candidates.length)) {
-      $('evalStatusTag').textContent = '';
+      setPill(true);
       box.innerHTML = `<p>${escapeHtml(t('evalEmpty'))}</p>`;
       mobBar.hidden = true;
       return;
     }
+    setPill(true);
     if (ev.phase === 'discard') {
-      $('evalStatusTag').textContent = t('evalDiscardNote');
-      box.innerHTML = ev.candidates.slice(0, 3).map((c, idx) => `
+      box.innerHTML = `<p class="eval-note">${escapeHtml(t('evalDiscardNote'))}</p>` + ev.candidates.slice(0, 3).map((c, idx) => `
         <div class="eval-row ${idx === 0 ? 'best' : ''}">
           <div class="eval-row-top">
             <span>#${idx + 1} Drop ${c.discard.map(CC.cardLabel).join(' ')}</span>
@@ -5935,8 +6068,7 @@ if (typeof module !== 'undefined' && module.exports) {
       mobBar.hidden = false;
       mobBar.textContent = `◎ Drop ${top.discard.map(CC.cardLabel).join(' ')} (${top.netEV.toFixed(1)} EV)`;
     } else if (ev.phase === 'pegging') {
-      $('evalStatusTag').textContent = t('evalPegNote');
-      box.innerHTML = ev.candidates.slice(0, 4).map((c, idx) => `
+      box.innerHTML = `<p class="eval-note">${escapeHtml(t('evalPegNote'))}</p>` + ev.candidates.slice(0, 4).map((c, idx) => `
         <div class="eval-row ${idx === 0 ? 'best' : ''}">
           <div class="eval-row-top">
             <span>#${idx + 1} ${CC.cardLabel(c.card)} → ${c.newCount}</span>
@@ -5948,11 +6080,10 @@ if (typeof module !== 'undefined' && module.exports) {
       mobBar.hidden = top == null;
       if (top) mobBar.textContent = `◎ Play ${CC.cardLabel(top.card)} (+${top.immediatePts} / ${top.netEV.toFixed(1)} EV)`;
     } else if (ev.phase === 'show') {
-      $('evalStatusTag').textContent = t('evalShowNote');
       const info = CC.currentShowStepInfo(gameState);
       if (info && !(activePuzzle && activePuzzle.kind === 'counting')) {
         const ex = CC.scoreHand(info.cards, gameState.starter, info.isCrib);
-        box.innerHTML = `<div class="eval-row best"><div class="eval-row-top"><span>${escapeHtml(info.kind)}</span><strong>${ex.total} pts</strong></div><div class="show-breakdown">${formatBreakdownChips(ex)}</div></div>`;
+        box.innerHTML = `<p class="eval-note">${escapeHtml(t('evalShowNote'))}</p><div class="eval-row best"><div class="eval-row-top"><span>${escapeHtml(info.kind)}</span><strong>${ex.total} pts</strong></div><div class="show-breakdown">${formatBreakdownChips(ex)}</div></div>`;
         mobBar.hidden = false;
         mobBar.textContent = `◎ ${ex.total} pts`;
       } else {
@@ -5971,7 +6102,7 @@ if (typeof module !== 'undefined' && module.exports) {
     ov.hidden = false;
     const isMatch = gameState.phase === 'match_over';
     if (isMatch) {
-      $('resultHeadline').textContent = `${gameState.winner === 0 ? t('seat0') : t('seat1')} Wins!`;
+      $('resultHeadline').textContent = `${seatLabel(gameState.winner)} Wins!`;
       $('resultNextBtn').textContent = t('newMatch');
       const sk = $('skunkBadge');
       if (gameState.skunkLevel === 2) { sk.hidden = false; sk.textContent = t('doubleSkunkMsg'); }
@@ -5986,10 +6117,10 @@ if (typeof module !== 'undefined' && module.exports) {
     const rc = $('resultCrypto');
     if (sraVerifiedText) { rc.hidden = false; rc.textContent = sraVerifiedText; } else { rc.hidden = true; }
     $('resultScores').innerHTML = `
-      <div class="rs-box"><span>${escapeHtml(t('seat0'))}</span><strong>${gameState.scores[0]}</strong></div>
-      <div class="rs-box"><span>${escapeHtml(t('seat1'))}</span><strong>${gameState.scores[1]}</strong></div>`;
+      <div class="rs-box"><span>${escapeHtml(seatLabel(0))}</span><strong>${gameState.scores[0]}</strong></div>
+      <div class="rs-box"><span>${escapeHtml(seatLabel(1))}</span><strong>${gameState.scores[1]}</strong></div>`;
     $('showdownDetails').innerHTML = gameState.showResults.map(r => {
-      const who = r.seat === 0 ? t('seat0') : t('seat1');
+      const who = seatLabel(r.seat);
       const tag = r.kind === 'crib' ? 'Crib' : 'Hand';
       return `<div class="sd-row"><strong>${escapeHtml(who)} ${tag}</strong>: ${r.cards.map(CC.cardLabel).join(' ')} + ${CC.cardLabel(r.starter)} → <strong>${r.exactTotal} pts</strong>${r.mugginsAwarded ? ` (Muggins +${r.mugginsAwarded})` : ''}</div>`;
     }).join('');
@@ -6345,14 +6476,14 @@ if (typeof module !== 'undefined' && module.exports) {
       renderAll();
       return;
     }
-    if (evalEnabled && !matchMedia('(max-width: 860px)').matches) {
+    if (evalEnabled && !matchMedia('(max-width: 959px)').matches) {
       switchSideOrMobileTab('eval');
     }
     renderAll();
   }
 
   function switchSideOrMobileTab(tab) {
-    const isMob = matchMedia('(max-width: 860px)').matches;
+    const isMob = matchMedia('(max-width: 959px)').matches;
     if (isMob) {
       $('workspace').dataset.tab = tab;
       for (const b of document.querySelectorAll('.mob-tab')) {
@@ -6711,6 +6842,8 @@ if (typeof module !== 'undefined' && module.exports) {
     $('redoBtn').onclick = doRedo;
     $('evalToggleBtn').onclick = toggleEval;
     $('mobEvalBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
+    $('modeBadge').onclick = openModeDialog;
     const requestNewMatch = () => {
       const inProgress = gameState && gameState.phase !== 'match_over' &&
         (gameState.round > 1 || (Array.isArray(gameState.actionLog) && gameState.actionLog.length > 0));
@@ -6733,6 +6866,7 @@ if (typeof module !== 'undefined' && module.exports) {
       startMatch({ freshMatch: fresh, mode: mode === 'puzzle' ? 'solo' : mode });
     };
     $('resultReplayBtn').onclick = () => { replayHidden = true; renderAll(); };
+    $('resultCloseBtn').onclick = () => { replayHidden = true; renderAll(); };
     $('modeBtn').onclick = openModeDialog;
     $('mobModeBtn').onclick = openModeDialog;
     $('curtainRevealBtn').onclick = hidePrivacyCurtain;

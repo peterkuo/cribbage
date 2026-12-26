@@ -126,8 +126,44 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(700);
 
-  const deskOverflow = await desk.client.eval('document.documentElement.scrollWidth - document.documentElement.clientWidth');
-  assert.ok(deskOverflow <= 0, `Desktop horizontal overflow: ${deskOverflow}px`);
+  const layout = await desk.client.eval(`(() => {
+    const t = document.querySelector('.pane-table').getBoundingClientRect();
+    const tb = document.querySelector('.topbar').getBoundingClientRect();
+    const f = document.querySelector('.table-felt');
+    const c = document.querySelector('#playerHand .card-btn').getBoundingClientRect();
+    return {
+      overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      tableTop: Math.round(t.top),
+      topbarTop: Math.round(tb.top),
+      tableRight: Math.round(t.right),
+      topbarLeft: Math.round(tb.left),
+      feltScrollH: f.scrollHeight,
+      feltClientH: f.clientHeight,
+      cardW: Math.round(c.width)
+    };
+  })()`);
+  assert.ok(layout.overflowX <= 0, `Desktop horizontal overflow: ${layout.overflowX}px`);
+  assert.ok(layout.tableTop <= layout.topbarTop + 2, `Left table must align to top on desktop: ${JSON.stringify(layout)}`);
+  assert.ok(layout.topbarLeft >= layout.tableRight - 2, `Topbar must sit inside right column on desktop: ${JSON.stringify(layout)}`);
+  assert.ok(layout.feltScrollH <= layout.feltClientH + 2, `Desktop table-felt vertical overflow: ${JSON.stringify(layout)}`);
+  assert.ok(layout.cardW >= 90, `Desktop hand cards must scale generously, got ${layout.cardW}px`);
+
+  // Seat compass label parity (zh-TW)
+  assert.equal(await desk.client.eval('document.getElementById("seat0Name").textContent'), '南家（你）');
+  assert.equal(await desk.client.eval('document.getElementById("seat1Name").textContent'), '北家');
+  assert.ok((await desk.client.eval('document.getElementById("scoreboardGrid").textContent')).includes('南家（你）'));
+
+  // Card hit-test check via document.elementFromPoint
+  const deskHit = await desk.client.eval(`(() => {
+    const btns = [...document.querySelectorAll('#playerHand .card-btn')];
+    return btns.every(b => {
+      const r = b.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.65);
+      return el === b || b.contains(el);
+    });
+  })()`);
+  assert.equal(deskHit, true, 'Desktop hand cards must pass elementFromPoint hit-test');
+
   const boardSvg = await desk.client.eval('document.querySelectorAll("#cribBoardWrap svg.crib-board-svg circle.cb-peg").length');
   assert.equal(boardSvg, 4, `Expected 4 pegs (2 front + 2 back) on SVG cribbage board, got ${boardSvg}`);
   const matrixCells = await desk.client.eval('document.querySelectorAll("#deckMatrix .dm-cell").length');
@@ -135,7 +171,23 @@ try {
   const handCards = await desk.client.eval('document.querySelectorAll("#playerHand .card-btn").length');
   assert.equal(handCards, 6, `Expected 6 cards in discard phase, got ${handCards}`);
 
-  // Button Liveness: click Eval -> must auto-switch right side tab to "eval" & aria-pressed=true
+  // Button Liveness: clickable #evalStatusTag pill must be a real <button> that toggles eval off/on/off
+  await desk.client.eval('document.getElementById("sideTabEval").click()');
+  await wait(120);
+  const pillTag = await desk.client.eval('document.getElementById("evalStatusTag").tagName');
+  assert.equal(pillTag, 'BUTTON', '#evalStatusTag must be a real clickable <button>');
+  assert.equal(await desk.client.eval('document.getElementById("evalStatusTag").getAttribute("aria-pressed")'), 'false');
+  await desk.client.eval('document.getElementById("evalStatusTag").click()');
+  await wait(150);
+  assert.equal(await desk.client.eval('document.getElementById("evalStatusTag").getAttribute("aria-pressed")'), 'true');
+  assert.equal(await desk.client.eval('document.getElementById("evalToggleBtn").getAttribute("aria-pressed")'), 'true');
+  assert.equal(await desk.client.eval('document.querySelectorAll("#evalBody .eval-row").length'), 3, 'Eval pill must enable analysis');
+  await desk.client.eval('document.getElementById("evalStatusTag").click()');
+  await wait(120);
+  assert.equal(await desk.client.eval('document.getElementById("evalStatusTag").getAttribute("aria-pressed")'), 'false');
+  await desk.client.eval('document.getElementById("sideTabTracker").click()');
+
+  // Button Liveness: click #evalToggleBtn -> must auto-switch right side tab to "eval" & aria-pressed=true
   await desk.client.eval('document.getElementById("evalToggleBtn").click()');
   await wait(200);
   assert.equal(await desk.client.eval('document.getElementById("evalToggleBtn").getAttribute("aria-pressed")'), 'true');
@@ -143,13 +195,49 @@ try {
   const evalRows = await desk.client.eval('document.querySelectorAll("#evalBody .eval-row").length');
   assert.equal(evalRows, 3, 'Eval must list top 3 discard splits!');
 
-  // Select 2 cards & discard -> transition to Pegging, verify Undo restores Discard!
-  await desk.client.eval('const c = document.querySelectorAll("#playerHand .card-btn"); c[0].click(); c[1].click(); document.getElementById("actionBtn").click();');
+  // Button Liveness: clickable #modeBadge opens modeDialog
+  await desk.client.eval('document.getElementById("modeBadge").click()');
+  await wait(120);
+  assert.equal(await desk.client.eval('document.getElementById("modeDialog").open'), true, '#modeBadge must open modeDialog');
+  await desk.client.eval('document.getElementById("modeDialog").close()');
+
+  // Select 2 cards & discard -> transition to Pegging, verify record label + Undo restores Discard!
+  await desk.client.eval('(() => { const c = document.querySelectorAll("#playerHand .card-btn"); c[0].click(); c[1].click(); document.getElementById("actionBtn").click(); })()');
   await wait(500);
   assert.equal(await desk.client.eval('document.getElementById("undoBtn").disabled'), false, 'Undo must be enabled after discarding');
+  assert.ok((await desk.client.eval('document.getElementById("recordList").textContent')).includes('南家（你）'), 'Record must include South (You) compass label');
   await desk.client.eval('document.getElementById("undoBtn").click()');
   await wait(200);
   assert.equal(await desk.client.eval('document.querySelectorAll("#playerHand .card-btn").length'), 6, 'Undo must restore 6-card hand!');
+
+  // Play through one full round to verify #roundResult × close button works cleanly
+  await desk.client.eval('document.getElementById("evalToggleBtn").click()'); // turn off eval bar for cleaner height check
+  await wait(100);
+  await desk.client.eval('(() => { const c = document.querySelectorAll("#playerHand .card-btn"); c[0].click(); c[1].click(); document.getElementById("actionBtn").click(); })()');
+  await wait(550);
+  for (let step = 0; step < 30; step++) {
+    const done = await desk.client.eval('!document.getElementById("roundResult").hidden');
+    if (done) break;
+    await desk.client.eval(`(() => {
+      const go = document.getElementById('goBtn');
+      const act = document.getElementById('actionBtn');
+      if (go && !go.hidden && !go.disabled) { go.click(); return; }
+      const legal = [...document.querySelectorAll('#playerHand .card-btn:not(:disabled):not(.illegal)')];
+      if (legal.length) {
+        legal[0].click();
+        if (act && !act.hidden && !act.disabled) act.click();
+        return;
+      }
+      if (act && !act.hidden && !act.disabled) act.click();
+    })()`);
+    await wait(220);
+  }
+  assert.equal(await desk.client.eval('!document.getElementById("roundResult").hidden'), true, 'Round overlay must appear after scoring Show');
+  assert.equal(await desk.client.eval('document.getElementById("resultCloseBtn").offsetParent !== null'), true, '#resultCloseBtn must be visible');
+  await desk.client.eval('document.getElementById("resultCloseBtn").click()');
+  await wait(150);
+  assert.equal(await desk.client.eval('document.getElementById("roundResult").hidden'), true, '#resultCloseBtn × must close overlay');
+  assert.equal(await desk.client.eval('document.getElementById("actionBtn").disabled'), false, 'Result button must be enabled after closing overlay');
 
   // Button Liveness: Share QR <svg> visible check
   await desk.client.eval('document.getElementById("shareBtn").click()');
@@ -185,6 +273,15 @@ try {
   await mob.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await wait(700);
   assert.ok((await mob.client.eval('document.documentElement.scrollWidth - document.documentElement.clientWidth')) <= 0, 'Mobile overflow!');
+  const mobHit = await mob.client.eval(`(() => {
+    const btns = [...document.querySelectorAll('#playerHand .card-btn')];
+    return btns.every(b => {
+      const r = b.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.65);
+      return el === b || b.contains(el);
+    });
+  })()`);
+  assert.equal(mobHit, true, 'Mobile hand cards must pass elementFromPoint hit-test');
   await mob.client.eval('document.querySelector("#playerHand .card-btn").click()');
   await wait(120);
   const selBefore = await mob.client.eval('document.querySelector("#playerHand .card-btn.selected")?.dataset.card');
@@ -198,6 +295,16 @@ try {
   assert.equal(await mob.client.eval('document.querySelector("#playerHand .card-btn.selected")?.dataset.card'), selBefore, 'Selected card must survive mobile tab switches!');
 
   // ---- 3. Extreme locales: de longest text & ar RTL ----
+  const deTab = await openTab(url + '?lang=de');
+  watchErrors(deTab.client, 'de-desk');
+  await deTab.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await wait(500);
+  assert.ok((await deTab.client.eval('document.documentElement.scrollWidth - document.documentElement.clientWidth')) <= 0, 'German desktop overflow!');
+  assert.equal(await deTab.client.eval('document.getElementById("seat0Name").textContent'), 'Süd (Du)');
+  await deTab.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await wait(250);
+  assert.ok((await deTab.client.eval('document.documentElement.scrollWidth - document.documentElement.clientWidth')) <= 0, 'German mobile overflow!');
+
   const arTab = await openTab(url + '?lang=ar');
   watchErrors(arTab.client, 'ar-rtl');
   await arTab.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -233,6 +340,9 @@ try {
     document.getElementById("joinRoomBtn").click();
   })()`);
   await wait(600);
+  assert.equal(await hostTab.client.eval('document.getElementById("seat0Name").textContent'), 'South (You)');
+  assert.equal(await peerTab.client.eval('document.getElementById("seat0Name").textContent'), 'North (You)');
+  assert.equal(await peerTab.client.eval('document.getElementById("seat1Name").textContent'), 'South');
   assert.equal(await peerTab.client.eval('document.querySelectorAll("#playerHand .card-btn").length'), 6, 'Joined peer must receive 6 private cards');
 
   // ---- 5. Standalone offline.html via file:// ----
@@ -245,7 +355,7 @@ try {
   assert.equal(await offTab.client.eval('document.querySelectorAll("#deckMatrix .dm-cell").length'), 52);
 
   assert.deepEqual(errors, [], 'Browser errors detected:\n' + errors.join('\n'));
-  console.log(`PASS Gate 6 Real Edge CDP E2E: Desktop 1280x800 (0px, SVG 4 pegs), Mobile 390x844 4-tabs (0px, sel kept), AR RTL (0px), QR SVG ${qrInfo.w}x${qrInfo.h}, CRIBBAGE-RECORD restore, 29-hand puzzle, Dual-tab SRA P2P (${code}), offline.html file:// smoke, 0 errors`);
+  console.log(`PASS Gate 6 Real Edge CDP E2E: Desktop 1280x800 full-height (0px, cardW=${layout.cardW}px, SVG 4 pegs, × close, eval pill toggle), Mobile 390x844 4-tabs (0px, hit-test, sel kept), DE/AR RTL (0px), QR SVG ${qrInfo.w}x${qrInfo.h}, CRIBBAGE-RECORD restore, 29-hand puzzle, Dual-tab SRA P2P (${code}, S/N You labels), offline.html file:// smoke, 0 errors`);
 } catch (err) {
   console.error('FAIL Gate 6 E2E:', err.message);
   process.exitCode = 1;

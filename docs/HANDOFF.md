@@ -75,6 +75,12 @@ node tools/publish-app.mjs cribbage --sync --queue
   - **P0 P2P 隱私、90s 重連與雙端同步**：`p2p-net.js` `filterForSpectator` 阻擋 `undo_request`/`undo_reply`；`app.js` 實作 `P2P.RECONNECT_WINDOW_MS`（90s）斷線重連倒數與主動離房立即 AI 接手（全多語系 Toast）、重連恢復不洗牌、Host/Guest 悔棋與 `action_next_round` 雙端同步、`#p2pPanel` 建房原地展開 QR `<svg>` 與複製連結、連線選單改白話多語文案。
   - **P0 手機減法與 R099/R100 基準**：移除冗餘 `.mobile-quick-strip`，手機底部收斂為 2 排且 `.act-btn` / `.mob-tab` 均 `≥44px`；`↶`/`◎` 整合至 `.self-meta`、`↺`/`☰` 整合至頂部列；非 Solo 隱藏 `#levelSelect`；`toggleEval()` 於手機僅展開牌桌內 `#mobileEvalBar` 不強制切頁；`↺ New` 與 `Reset` 加入 4 秒兩段式防誤觸；`.peg-cards-row` 防長串溢出碰撞；桌機新增 `1–6`/`Enter`/`G` 快捷鍵。
   - **P1 玩法閉環**：Muggins 模式於 AI 攤牌接入 `CribbageAI.chooseMugginsClaim()` 並新增「抓漏 Muggins!／接受報分」操作；為 6 題 `discard`/`pegging` 題庫補齊 `goodDiscards`/`goodPlays` 即時對錯判定與解析；`counting` 題庫隱藏底下重複 `#actionBtn`/`#hintBtn`；記牌器圖例修正為 `My Discard`；重建 `offline.html` 並全數通過 `verify.mjs`（17/17）、Gate 1/2/5、`state-test.mjs`（1000 局 0 錯）、`stability-lint`（0 error / 0 warn）、Gate 6 Edge CDP E2E 與 `stability-smoke`（5/5）。
+- **2026-12-27 UI／Layout 新規範對齊（POKER-GAME-SPEC.md）**：
+  - **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：採 CSS Grid＋`.workspace { display: contents }`（零重複 DOM id）將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側牌桌從頂到底滿屏顯示並依可用寬高自適應放大牌面（`1280×800` 手牌由 `72px` 放大至 `116px`，木質計分板與起牌／拼點／Crib／攤牌同步放大，0px 溢出且無裁切）；手機斷點統一為 `<= 959px`（`390×844` 維持精簡頂列＋滿版牌桌＋底部 4 分頁、0px 水平溢出）。
+  - **18 語系座位方位與「你」一致標示**：補齊 `seat0`/`seat0Base`/`seat1`/`seat1You` 全 18 語系（如 `南家（你）`／`South (You)`、`北家（你）`／`North (You)`），並統一透過 `seatLabel(seat)` 同步於牌桌座位、計分板、出牌紀錄、結算明細與同機防偷窺遮罩（修復 P2P 客端／觀戰視角方位標籤錯誤）。
+  - **Pointer-Events 隔離與座標 Hit-Test**：裝飾角標（`.card-btn .pcard-svg`、`.heels-badge`、`.peg-pts-pill`、`.peg-seat-dot`）統一設 `pointer-events: none`；`test-e2e-edge.mjs` 補齊桌機／手機手牌 `document.elementFromPoint` 命中驗證。
+  - **消滅偽按鈕＋結算彈窗 `×` 關閉鍵**：將 `#evalStatusTag` 改為真正可點擊切換的 `<button class="status-pill">`（18 語系 `evalStatusOff`/`evalStatusOn` 同步更新 `aria-pressed` 與 `.on` 樣式），`#modeBadge` 改為可開關模式視窗的 `<button>`；結算覆蓋層 `.result-card` 新增低調 `#resultCloseBtn`（`×`）關閉鍵，方便關閉後檢視殘餘牌面。
+  - **驗證全通過**：重建 `offline.html`、`verify.mjs`（17/17 PASS）、`stability-lint`（0 error / 0 warn）、`test-e2e-edge.mjs`（桌機 `1280×800` 全高＋`cardW=116px`＋`×` 關閉＋評估膠囊切換、手機 `390×844` 4 分頁＋hit-test、DE/AR RTL 0px 溢出、雙分頁 SRA P2P 方位標籤、`offline.html` `file://`、0 console error）。
 - 實機待測：iOS Safari / Android Chrome 加入主畫面、觸控長按與跨網際網路 WebRTC 雙機實連。
 
 ## 已知限制與下一步
