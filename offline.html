@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-felt="pine">
+<html lang="en" dir="ltr" data-felt="pine" data-shell="warm" data-theme-tone="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,17 +8,18 @@
   <meta name="description" content="Cribbage Classic — 2-player 121-hole pegging card game with pure SVG cribbage board, exact 46-card discard AI (Lv.1–6), Muggins &amp; 5-card variants, 4×13 tracker, 10 classic puzzles, Mental Poker SRA P2P with SHA-256 commit-reveal, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cribbage Classic">
-  <meta property="og:description" content="Play classic 2-player Cribbage with a Muji wooden 121-hole SVG board, exact 46-card cut AI, Pegging &amp; Show breakdowns, 10 puzzles, and zero-trust P2P.">
+  <meta property="og:description" content="Play classic 2-player Cribbage with a Muji wooden 121-hole SVG board, exact 46-card cut AI, Pegging &amp; Show breakdowns, 10 puzzles, and Mental Poker SRA P2P lobby.">
   <title>Cribbage Classic</title>
   <meta name="robots" content="noindex">
   <style>
 /* Cribbage Classic — Muji Minimalist Dual-Pane Desktop / 4-Tab Full-Viewport Mobile */
 :root {
+  color-scheme: light;
   --bg: #f4f1e8;
   --surface: #fbf9f4;
   --surface-2: #ede8dc;
   --ink: #2c2a26;
-  --muted: #666158;
+  --muted: #5c554b;
   --accent: #38574a;
   --accent-ink: #fbf9f4;
   --p0-color: #2f7a53;
@@ -28,9 +29,22 @@
   --danger: #b83227;
   --warn: #b56c18;
   --line: #d6cfc0;
+  --suit-red: #b83227; --suit-black: var(--ink); --suit-diamond: #1e62a8; --suit-club: #1f7a4c;
+  --pill-on-bg: #d8ebe0; --pill-on-line: #9ecbb1; --pill-on-ink: #1f4d35;
+  --good-bg: #e9f5ee; --good-line: #b8dfca; --good-ink: #1f5c3a;
+  --dm-unk-bg: #fdfcf8;
+  --dm-mine-bg: #cfe8d9; --dm-mine-line: #2f7a53; --dm-mine-ink: #16482e;
+  --dm-crib-bg: #f2dfb3; --dm-crib-line: #b78826; --dm-crib-ink: #5b3b00;
+  --dm-start-bg: #d4a238; --dm-start-line: #9f731e; --dm-start-ink: #1f1706;
+  --dm-p0-bg: #dceee4; --dm-p0-line: #5b9a79; --dm-p0-ink: #24573b;
+  --dm-p1-bg: #f4dcd7; --dm-p1-line: #c2786a; --dm-p1-ink: #6e2618;
+  --dm-rev-bg: #e1e1dc; --dm-rev-line: #aba99f; --dm-rev-ink: #58564e;
+  --eval-best-bg: #e6f3ec;
+  --toast-bg: #2c2a26; --toast-ink: #fbf9f4;
   --radius: 12px;
   --tap-min: 44px;
   --top-gap: 10px;
+  --side-w: 336px;
   --felt-bg: #2c4e41;
   --felt-bg-2: #1d362c;
   --felt-ink: #f6f3eb;
@@ -42,6 +56,47 @@
   --wood-edge: #9d8058;
   --wood-hole: #4f3f2c;
   --wood-ink: #3d3122;
+}
+
+/* R163 Poker green-felt calibrated eye-care shell themes */
+html[data-shell="parchment"] {
+  --bg: #ded8ca; --surface: #e7e1d4; --surface-2: #cfc7b6; --line: #b0a591;
+  --ink: #1a1814; --muted: #464036; --accent: #284a3b; --accent-ink: #f7f4ec;
+  --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-shell="moss"] {
+  --bg: #d1ddd5; --surface: #dce6df; --surface-2: #bfcfc4; --line: #96ad9e;
+  --ink: #141f18; --muted: #364a3e; --accent: #214836; --accent-ink: #f4faf6;
+  --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-shell="stone"] {
+  --bg: #d7dcd9; --surface: #e2e6e4; --surface-2: #c5ccc8; --line: #9ca6a0;
+  --ink: #161c19; --muted: #3f4944; --accent: #254a3c; --accent-ink: #f5f9f7;
+  --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-theme-tone="dark"] {
+  color-scheme: dark;
+  --p0-color: #74d6a3; --p1-color: #f09484;
+  --suit-red: #ff8c82; --suit-black: var(--ink); --suit-diamond: #79b8ff; --suit-club: #74d69c;
+  --pill-on-bg: #244538; --pill-on-line: #5da382; --pill-on-ink: #dff4e8;
+  --good-bg: #214033; --good-line: #4e8c6e; --good-ink: #b9efd0;
+  --dm-unk-bg: var(--surface);
+  --dm-mine-bg: #234737; --dm-mine-line: #5fa883; --dm-mine-ink: #d4f5e4;
+  --dm-crib-bg: #47391e; --dm-crib-line: #c99d42; --dm-crib-ink: #fce8b6;
+  --dm-start-bg: #9c7420; --dm-start-line: #d9b150; --dm-start-ink: #fff6dc;
+  --dm-p0-bg: #234033; --dm-p0-line: #5b9a79; --dm-p0-ink: #c6ebd7;
+  --dm-p1-bg: #452622; --dm-p1-line: #c2786a; --dm-p1-ink: #f7cfc8;
+  --dm-rev-bg: #323a36; --dm-rev-line: #596961; --dm-rev-ink: #c9d4ce;
+  --eval-best-bg: #244235;
+  --toast-bg: #edf4f0; --toast-ink: #17211d; --accent-ink: #102019;
+}
+html[data-shell="pineDark"] {
+  --bg: #17211d; --surface: #202d28; --surface-2: #2b3c35; --line: #425950;
+  --ink: #edf4f0; --muted: #b3c5bc; --accent: #83d4ad; --danger: #ff8a80;
+}
+html[data-shell="walnut"] {
+  --bg: #1e1b18; --surface: #282420; --surface-2: #37322c; --line: #524b42;
+  --ink: #f3ede3; --muted: #c3b9a9; --accent: #85d1a9; --danger: #ff8a80;
 }
 
 html[data-felt="linen"] {
@@ -89,7 +144,7 @@ html, body {
 button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #update[hidden] { display: none; }
-[hidden] { display: none !important; }
+@media screen { [hidden] { display: none !important; } }
 
 .app-shell {
   display: flex;
@@ -411,7 +466,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
   background: #f6df96; color: #5b3b00; border: 1px solid #d4a238; align-self: flex-start;
 }
-.result-crypto { font-size: 0.78rem; padding: 5px 8px; border-radius: 8px; background: #e9f5ee; color: #1f5c3a; border: 1px solid #b8dfca; }
+.result-crypto { font-size: 0.78rem; padding: 5px 8px; border-radius: 8px; background: var(--good-bg); color: var(--good-ink); border: 1px solid var(--good-line); }
 .result-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .rs-box {
   padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line);
@@ -487,13 +542,13 @@ button, select, input, textarea { font: inherit; color: inherit; }
   border-radius: 4px; border: 1px solid var(--line); font-weight: 700; font-variant-numeric: tabular-nums;
   background: var(--surface-2); color: var(--ink);
 }
-.dm-cell.unknown { background: #fdfcf8; }
-.dm-cell.mine { background: #cfe8d9; border-color: #2f7a53; color: #16482e; }
-.dm-cell.my_discard { background: #f2dfb3; border-color: #b78826; color: #5b3b00; }
-.dm-cell.starter { background: #d4a238; border-color: #9f731e; color: #1f1706; }
-.dm-cell.pegged_0 { background: #dceee4; border-color: #5b9a79; color: #24573b; text-decoration: line-through; opacity: 0.8; }
-.dm-cell.pegged_1 { background: #f4dcd7; border-color: #c2786a; color: #6e2618; text-decoration: line-through; opacity: 0.8; }
-.dm-cell.revealed { background: #e1e1dc; border-color: #aba99f; color: #58564e; }
+.dm-cell.unknown { background: var(--dm-unk-bg); }
+.dm-cell.mine { background: var(--dm-mine-bg); border-color: var(--dm-mine-line); color: var(--dm-mine-ink); }
+.dm-cell.my_discard { background: var(--dm-crib-bg); border-color: var(--dm-crib-line); color: var(--dm-crib-ink); }
+.dm-cell.starter { background: var(--dm-start-bg); border-color: var(--dm-start-line); color: var(--dm-start-ink); }
+.dm-cell.pegged_0 { background: var(--dm-p0-bg); border-color: var(--dm-p0-line); color: var(--dm-p0-ink); text-decoration: line-through; opacity: 0.85; }
+.dm-cell.pegged_1 { background: var(--dm-p1-bg); border-color: var(--dm-p1-line); color: var(--dm-p1-ink); text-decoration: line-through; opacity: 0.85; }
+.dm-cell.revealed { background: var(--dm-rev-bg); border-color: var(--dm-rev-line); color: var(--dm-rev-ink); }
 .dm-cell.threat-5 { box-shadow: inset 0 0 0 1px rgba(184, 50, 39, 0.4); }
 .tracker-legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.68rem; color: var(--muted); }
 .tl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: middle; border: 1px solid var(--line); }
@@ -508,14 +563,14 @@ button, select, input, textarea { font: inherit; color: inherit; }
   cursor: pointer; white-space: nowrap;
 }
 .status-pill:hover { border-color: var(--accent); color: var(--ink); }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #9ecbb1; }
+.status-pill.on { background: var(--pill-on-bg); color: var(--pill-on-ink); border-color: var(--pill-on-line); }
 .eval-note { margin: 0; font-size: 0.72rem; color: var(--muted); }
 .eval-box { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; }
 .eval-row {
   padding: 7px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line);
   display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums;
 }
-.eval-row.best { background: #e6f3ec; border-color: var(--p0-color); }
+.eval-row.best { background: var(--eval-best-bg); border-color: var(--p0-color); }
 .eval-row-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
 .eval-row-sub { font-size: 0.72rem; color: var(--muted); }
 
@@ -552,9 +607,11 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .seg-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .form-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .form-col { display: flex; flex-direction: column; gap: 6px; }
+.p2p-lobby-title { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+.room-input { width: 88px; flex-shrink: 0; max-width: 100%; text-transform: uppercase; font-weight: 800; letter-spacing: 0.12em; text-align: center; }
 .text-input, .io-area {
   width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
-  background: #fff; color: var(--ink);
+  background: var(--bg); color: var(--ink);
 }
 .io-area { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.78rem; }
 .qr-box { display: flex; justify-content: center; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
@@ -588,27 +645,73 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .privacy-curtain h2 { margin: 0; font-size: 1.5rem; }
 .privacy-curtain p { margin: 0; color: var(--felt-muted); }
 
-/* Global Toast (Top-layer popover) */
-.app-toast {
-  position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
-  margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
-  background: #2c2a26; color: #fbf9f4; font-size: 0.82rem; font-weight: 600;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); max-width: 90vw; text-align: center;
+.help-pref { display: flex; flex-direction: column; gap: 8px; }
+.shell-theme-group { margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }
+.shell-theme-label { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+.shell-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.shell-swatch {
+  position: relative; width: 44px; height: 44px; padding: 5px; border: none; border-radius: 999px;
+  background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
 }
+.shell-swatch::before {
+  content: ""; width: 30px; height: 30px; border-radius: 999px;
+  background: var(--sw); border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+.shell-swatch.active::before, .shell-swatch[aria-checked="true"]::before {
+  border-color: var(--sw-ring, var(--accent));
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw-ring, var(--accent));
+}
+.shell-swatch-custom {
+  position: relative; width: 44px; height: 44px; padding: 5px; border-radius: 999px;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.shell-swatch-custom input[type="color"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.shell-custom-dot {
+  width: 30px; height: 30px; border-radius: 999px; border: 2px solid var(--line);
+  background: conic-gradient(#e67e73, #e6be6c, #74c493, #6ca8d9, #a68ad4, #e67e73);
+}
+.shell-swatch-custom.active .shell-custom-dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+.shell-swatch-custom:focus-within .shell-custom-dot { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Global Toast (Top-layer popover, R154 default hidden unless open) */
+.app-toast {
+  display: none;
+  position: fixed; inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%; transform: translateX(-50%);
+  margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--toast-bg); color: var(--toast-ink); font-size: 0.82rem; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); max-width: 90vw; text-align: center; pointer-events: none;
+}
+.app-toast:popover-open, .app-toast.show { display: block; }
+
+.side-resizer { display: none; }
 
 /* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
 @media (min-width: 960px) {
   .app-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-columns: minmax(0, 1fr) 8px var(--side-w, 336px);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 8px;
+    column-gap: 0;
     padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
   }
   .workspace { display: contents; }
   .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .side-resizer {
+    display: flex; align-items: center; justify-content: center;
+    grid-column: 2; grid-row: 1 / 3; cursor: col-resize; user-select: none; touch-action: none;
+  }
+  .side-resizer::before {
+    content: ""; width: 3px; height: 44px; border-radius: 999px; background: var(--line);
+    transition: background 0.15s ease, height 0.15s ease;
+  }
+  .side-resizer:hover::before, .side-resizer:focus-visible::before, body.resizing-side .side-resizer::before {
+    background: var(--accent); height: 76px;
+  }
+  body.resizing-side { cursor: col-resize; user-select: none; }
   .topbar {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
     flex-direction: column;
     align-items: stretch;
@@ -623,13 +726,15 @@ button, select, input, textarea { font: inherit; color: inherit; }
   }
   .top-controls {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
   }
-  .lang-select { flex: 1 1 auto; min-width: 0; }
+  .level-select { flex: 1 1 auto; min-width: 0; }
   .pane-side {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 2;
     padding-top: 8px;
+    container-type: inline-size;
+    container-name: side;
   }
   .table-felt { gap: 8px; padding: 10px 14px 12px; }
   .crib-board-svg { max-height: clamp(76px, 12.5vh, 106px); }
@@ -649,6 +754,20 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .side-toolbar { gap: 4px; }
   .undo-group { flex: 1 0 auto; }
   .side-toolbar > .tool-btn { flex: 1 1 auto; padding: 0 7px; font-size: 0.78rem; min-width: 0; }
+}
+
+@container side (min-width: 400px) {
+  .dm-suit { font-size: 0.94rem; }
+  .dm-cell { height: 28px; font-size: 0.78rem; }
+  .sb-cell .sb-score { font-size: 1.42rem; }
+  .record-list { font-size: 0.85rem; }
+  .eval-box { font-size: 0.88rem; }
+  .side-tab-btn { min-height: 36px; font-size: 0.88rem; }
+}
+@container side (min-width: 500px) {
+  .dm-cell { height: 33px; font-size: 0.88rem; }
+  .sb-cell .sb-score { font-size: 1.58rem; }
+  .card-head h2 { font-size: 0.96rem; }
 }
 
 /* Mobile Responsive Layout (<=959px Full-Viewport Table + 4 Light Tabs) */
@@ -705,11 +824,10 @@ button, select, input, textarea { font: inherit; color: inherit; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cribbage Classic</h1>
         <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="mobNewBtn" type="button" class="icon-btn mob-only-btn" aria-label="New Game" title="New Game">↺</button>
         <button id="mobModeBtn" type="button" class="icon-btn mob-only-btn" aria-label="Mode & Rules" aria-haspopup="dialog" title="Mode & Rules">☰</button>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
@@ -859,6 +977,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
         </div>
       </section>
 
+      <!-- Desktop Resizable Divider (>= 960px) -->
+      <div id="sideResizer" class="side-resizer" role="separator" aria-orientation="vertical" aria-label="Resize side panel" aria-valuemin="300" aria-valuemax="640" aria-valuenow="336" tabindex="0"></div>
+
       <!-- Right Column: Controls, Scoreboard, Side Tabs -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
         <div class="side-toolbar">
@@ -962,6 +1083,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
       </div>
 
       <div id="p2pPanel" class="form-col" hidden>
+        <h4 class="p2p-lobby-title" data-text="p2pLobbyTitle">Online Lobby</h4>
         <div class="form-row">
           <label for="p2pTransportSelect" data-text="p2pTransportLabel">Transport</label>
           <select id="p2pTransportSelect" class="ctrl-select">
@@ -971,7 +1093,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
         </div>
         <div class="form-row">
           <button id="createRoomBtn" type="button" class="dlg-btn primary" data-text="createRoom">Create Room</button>
-          <input id="joinRoomInput" type="text" class="text-input" maxlength="4" style="max-width:110px;text-transform:uppercase" placeholder="ABCD" aria-label="Room code">
+          <input id="joinRoomInput" type="text" class="text-input room-input" maxlength="4" placeholder="ABCD" aria-label="Room code">
           <button id="joinRoomBtn" type="button" class="dlg-btn" data-text="joinRoom">Join</button>
           <button id="spectateRoomBtn" type="button" class="dlg-btn" data-text="spectateRoom">Watch</button>
         </div>
@@ -1003,19 +1125,6 @@ button, select, input, textarea { font: inherit; color: inherit; }
       <div class="form-row">
         <label for="ruleSkunkCheck" data-text="ruleSkunkLabel">Skunk &amp; Double Skunk badges</label>
         <input id="ruleSkunkCheck" type="checkbox" checked>
-      </div>
-      <div class="form-row">
-        <label for="feltSelect" data-text="feltLabel">Table Felt</label>
-        <select id="feltSelect" class="ctrl-select">
-          <option value="pine">Pine Green</option>
-          <option value="linen">Warm Linen</option>
-          <option value="navy">Deep Navy</option>
-          <option value="dark">Eye-Care Dark</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label for="fourColorCheck" data-text="fourColorLabel">Four-color suits</label>
-        <input id="fourColorCheck" type="checkbox">
       </div>
       <div class="form-row">
         <label for="multiEvalCheck" data-text="multiEvalLabel">Allow ◎ Eval in multiplayer</label>
@@ -1083,6 +1192,40 @@ button, select, input, textarea { font: inherit; color: inherit; }
       <button type="button" class="icon-btn dlg-close" data-close="helpDialog" aria-label="Close">×</button>
     </div>
     <div class="dlg-body">
+      <section class="help-section help-pref">
+        <div class="form-row">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        </div>
+        <div class="form-row">
+          <label for="feltSelect" data-text="feltLabel">Table Felt</label>
+          <select id="feltSelect" class="ctrl-select">
+            <option value="pine">Pine Green</option>
+            <option value="linen">Warm Linen</option>
+            <option value="navy">Deep Navy</option>
+            <option value="dark">Eye-Care Dark</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="fourColorCheck" data-text="fourColorLabel">Four-color suits</label>
+          <input id="fourColorCheck" type="checkbox">
+        </div>
+        <div class="shell-theme-group">
+          <span class="shell-theme-label" data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div class="shell-swatches" id="helpShellSwatches" role="radiogroup" aria-label="Background & panel eye-care tint">
+            <button type="button" class="shell-swatch active" data-swatch="warm" role="radio" aria-checked="true" aria-label="Warm Cream" title="Warm Cream" style="--sw:#f4f1e8;--sw-ring:#38574a"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" role="radio" aria-checked="false" aria-label="Soft Parchment" title="Soft Parchment" style="--sw:#ded8ca;--sw-ring:#284a3b"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" role="radio" aria-checked="false" aria-label="Forest Mist" title="Forest Mist" style="--sw:#d1ddd5;--sw-ring:#214836"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" role="radio" aria-checked="false" aria-label="Stone Gray" title="Stone Gray" style="--sw:#d7dcd9;--sw-ring:#254a3c"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" role="radio" aria-checked="false" aria-label="Pine Ink" title="Pine Ink" style="--sw:#17211d;--sw-ring:#83d4ad"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" role="radio" aria-checked="false" aria-label="Walnut Dark" title="Walnut Dark" style="--sw:#1e1b18;--sw-ring:#85d1a9"></button>
+            <label class="shell-swatch-custom" for="helpShellColor" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom background color">
+              <span class="shell-custom-dot" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </section>
       <section class="help-section">
         <p data-text="helpRules1"></p>
         <p data-text="helpRules2"></p>
@@ -1144,7 +1287,7 @@ SOFTWARE.</pre></details></p>
   <!-- Top-layer manual Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1257,6 +1400,15 @@ const _baseEn = {
   "modeDlgTitle": "Mode & Rules",
   "gameModeLabel": "Game Mode",
   "p2pTransportLabel": "Transport",
+  "p2pLobbyTitle": "Online Lobby",
+  "shellTheme": "Background & panel eye-care tint",
+  "shellWarm": "Warm Cream",
+  "shellParchment": "Soft Parchment",
+  "shellMoss": "Forest Mist",
+  "shellStone": "Stone Gray",
+  "shellPineDark": "Pine Ink",
+  "shellWalnut": "Walnut Dark",
+  "shellCustom": "Custom color",
   "createRoom": "Create Room",
   "joinRoom": "Join",
   "spectateRoom": "Watch",
@@ -1445,6 +1597,15 @@ const _baseZhTW = {
   "modeDlgTitle": "模式與規則",
   "gameModeLabel": "對戰模式",
   "p2pTransportLabel": "連線方式",
+  "p2pLobbyTitle": "連線大廳",
+  "shellTheme": "背景與功能區護眼配色",
+  "shellWarm": "暖米白",
+  "shellParchment": "柔暖羊皮紙",
+  "shellMoss": "森霧淺綠",
+  "shellStone": "霧石淺灰",
+  "shellPineDark": "松林深墨",
+  "shellWalnut": "胡桃暗木",
+  "shellCustom": "自訂色票",
   "createRoom": "建立房間",
   "joinRoom": "加入",
   "spectateRoom": "觀戰",
@@ -1625,6 +1786,15 @@ const _baseZhCN = Object.assign({}, _baseZhTW, {
   "modeDlgTitle": "模式与规则",
   "gameModeLabel": "对战模式",
   "p2pTransportLabel": "连接方式",
+  "p2pLobbyTitle": "联机大厅",
+  "shellTheme": "背景与功能区护眼配色",
+  "shellWarm": "暖米白",
+  "shellParchment": "柔暖羊皮纸",
+  "shellMoss": "森雾浅绿",
+  "shellStone": "雾石浅灰",
+  "shellPineDark": "松林深墨",
+  "shellWalnut": "胡桃暗木",
+  "shellCustom": "自定义色板",
   "createRoom": "创建房间",
   "joinRoom": "加入",
   "spectateRoom": "观战",
@@ -5209,6 +5379,9 @@ if (typeof module !== 'undefined' && module.exports) {
       lang: 'auto',
       level: 4,
       felt: 'pine',
+      shellTheme: 'warm',
+      shellCustomColor: '#e6dfd3',
+      sideWidth: 336,
       fourColor: false,
       multiEvalConsent: false,
       sortMode: 'rank',
@@ -5266,7 +5439,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function t(key, vars) {
     const pack = messages[lang] || messages.en;
-    let s = pack[key] != null ? pack[key] : (messages.en[key] != null ? messages.en[key] : key);
+    let s = pack[key] != null ? pack[key] : (messages.en[key] != null ? messages.en[key] : '');
     if (vars) {
       for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
     }
@@ -5304,6 +5477,14 @@ if (typeof module !== 'undefined' && module.exports) {
     if (verEl) verEl.textContent = RELEASE + ' by TaiOne';
     const rClose = $('resultCloseBtn');
     if (rClose) rClose.setAttribute('aria-label', t('close'));
+    const swatchKeys = { warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss', stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut' };
+    for (const btn of document.querySelectorAll('#helpShellSwatches .shell-swatch')) {
+      const lbl = t(swatchKeys[btn.dataset.swatch] || 'shellWarm');
+      if (lbl) { btn.setAttribute('aria-label', lbl); btn.title = lbl; }
+    }
+    const sg = $('helpShellSwatches'); if (sg) sg.setAttribute('aria-label', t('shellTheme'));
+    const cl = $('helpShellColor')?.closest('.shell-swatch-custom'); if (cl) cl.title = t('shellCustom');
+    const ci = $('helpShellColor'); if (ci) ci.setAttribute('aria-label', t('shellCustom'));
 
     for (const el of document.querySelectorAll('[data-text]')) {
       const k = el.dataset.text;
@@ -5347,6 +5528,100 @@ if (typeof module !== 'undefined' && module.exports) {
     return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   }
 
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixRgb(a, b, r) { return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r]; }
+  function relLum(rgb) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = prefs.shellTheme || 'warm';
+    const customHex = parseHexColor(prefs.shellCustomColor) ? prefs.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) {
+        ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      }
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', rgbToHex(bg));
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#254a3c');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f9f8');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+      metaBg = rgbToHex(bg);
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', metaBg);
+    const activeKey = theme === 'custom' ? 'custom' : (SHELL_PRESETS[theme] ? theme : 'warm');
+    for (const btn of document.querySelectorAll('#helpShellSwatches .shell-swatch')) {
+      const on = btn.dataset.swatch === activeKey;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', String(on));
+    }
+    const cw = $('helpShellColor')?.closest('.shell-swatch-custom'); if (cw) cw.classList.toggle('active', activeKey === 'custom');
+    const ci = $('helpShellColor'); if (ci) ci.value = customHex;
+  }
+  function trackerSuitColor(suit) {
+    if (prefs.fourColor) return ['var(--suit-club)', 'var(--suit-diamond)', 'var(--suit-red)', 'var(--suit-black)'][suit];
+    return suit === 1 || suit === 2 ? 'var(--suit-red)' : 'var(--suit-black)';
+  }
+  function clampSideWidth(w) {
+    const maxW = Math.min(640, Math.max(300, Math.floor((window.innerWidth || 1280) * 0.5)));
+    return Math.max(300, Math.min(maxW, Math.round(Number(w) || 336)));
+  }
+  function applySideWidth(w) {
+    const clamped = clampSideWidth(w);
+    prefs.sideWidth = clamped;
+    document.documentElement.style.setProperty('--side-w', clamped + 'px');
+    const res = $('sideResizer');
+    if (res) {
+      res.setAttribute('aria-valuemax', String(Math.min(640, Math.max(300, Math.floor((window.innerWidth || 1280) * 0.5)))));
+      res.setAttribute('aria-valuenow', String(clamped));
+    }
+  }
   function applyTheme() {
     document.documentElement.dataset.felt = prefs.felt || 'pine';
     const fs = $('feltSelect');
@@ -5355,6 +5630,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if (fc) fc.checked = Boolean(prefs.fourColor);
     const me = $('multiEvalCheck');
     if (me) me.checked = Boolean(prefs.multiEvalConsent);
+    applyShellTheme();
+    applySideWidth(prefs.sideWidth);
   }
 
   function isMultiplayer() {
@@ -5975,7 +6252,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const lbl = document.createElement('span');
       lbl.className = 'dm-suit';
       lbl.textContent = symbols[s];
-      lbl.style.color = PC.suitColor(s, prefs.fourColor);
+      lbl.style.color = trackerSuitColor(s);
       grid.append(lbl);
       for (let f = 0; f < 13; f++) {
         const id = s * 13 + f;
@@ -6821,6 +7098,49 @@ if (typeof module !== 'undefined' && module.exports) {
     $('shareBtn').onclick = openShare;
     $('resultShareBtn').onclick = openShare;
     $('help').onclick = () => $('helpDialog').showModal();
+    if ($('feltSelect')) $('feltSelect').onchange = e => { prefs.felt = e.target.value; savePrefs(); applyTheme(); };
+    if ($('fourColorCheck')) $('fourColorCheck').onchange = e => { prefs.fourColor = e.target.checked; savePrefs(); applyTheme(); renderAll(); };
+    for (const btn of document.querySelectorAll('#helpShellSwatches .shell-swatch')) {
+      btn.onclick = () => { prefs.shellTheme = btn.dataset.swatch; savePrefs(); applyShellTheme(); };
+    }
+    if ($('helpShellColor')) {
+      $('helpShellColor').oninput = e => {
+        prefs.shellTheme = 'custom';
+        prefs.shellCustomColor = e.target.value;
+        savePrefs();
+        applyShellTheme();
+      };
+    }
+    const resizer = $('sideResizer');
+    if (resizer) {
+      let dragging = false;
+      const moveAt = clientX => {
+        const isRtl = document.documentElement.dir === 'rtl';
+        applySideWidth(isRtl ? clientX - 8 : window.innerWidth - clientX - 8);
+      };
+      resizer.onpointerdown = e => {
+        if (window.innerWidth < 960) return;
+        dragging = true;
+        document.body.classList.add('resizing-side');
+        try { resizer.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+        e.preventDefault();
+      };
+      resizer.onpointermove = e => { if (dragging) moveAt(e.clientX); };
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        document.body.classList.remove('resizing-side');
+        savePrefs();
+      };
+      resizer.onpointerup = stopDrag;
+      resizer.onpointercancel = stopDrag;
+      resizer.ondblclick = () => { applySideWidth(336); savePrefs(); };
+      resizer.onkeydown = e => {
+        if (e.key === 'ArrowLeft') { applySideWidth(prefs.sideWidth + (document.documentElement.dir === 'rtl' ? -16 : 16)); savePrefs(); e.preventDefault(); }
+        else if (e.key === 'ArrowRight') { applySideWidth(prefs.sideWidth + (document.documentElement.dir === 'rtl' ? 16 : -16)); savePrefs(); e.preventDefault(); }
+      };
+      window.addEventListener('resize', () => applySideWidth(prefs.sideWidth));
+    }
     $('actionBtn').onclick = doPrimaryAction;
     $('goBtn').onclick = doGo;
     $('hintBtn').onclick = doHint;
@@ -7005,7 +7325,7 @@ if (typeof module !== 'undefined' && module.exports) {
     // Keyboard shortcuts (? Help, 1-6 select card, Enter submit, G Go)
     document.addEventListener('keydown', ev => {
       if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelectorAll('dialog[open]').length > 0) return;
       if (ev.key === '?') { $('helpDialog').showModal(); return; }
       if (ev.key >= '1' && ev.key <= '6') {
         const idx = Number(ev.key) - 1;

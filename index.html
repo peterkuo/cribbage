@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-felt="pine">
+<html lang="en" dir="ltr" data-felt="pine" data-shell="warm" data-theme-tone="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,7 @@
   <meta name="description" content="Cribbage Classic — 2-player 121-hole pegging card game with pure SVG cribbage board, exact 46-card discard AI (Lv.1–6), Muggins &amp; 5-card variants, 4×13 tracker, 10 classic puzzles, Mental Poker SRA P2P with SHA-256 commit-reveal, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cribbage Classic">
-  <meta property="og:description" content="Play classic 2-player Cribbage with a Muji wooden 121-hole SVG board, exact 46-card cut AI, Pegging &amp; Show breakdowns, 10 puzzles, and zero-trust P2P.">
+  <meta property="og:description" content="Play classic 2-player Cribbage with a Muji wooden 121-hole SVG board, exact 46-card cut AI, Pegging &amp; Show breakdowns, 10 puzzles, and Mental Poker SRA P2P lobby.">
   <title>Cribbage Classic</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -36,11 +36,10 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cribbage Classic</h1>
         <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="mobNewBtn" type="button" class="icon-btn mob-only-btn" aria-label="New Game" title="New Game">↺</button>
         <button id="mobModeBtn" type="button" class="icon-btn mob-only-btn" aria-label="Mode & Rules" aria-haspopup="dialog" title="Mode & Rules">☰</button>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
@@ -190,6 +189,9 @@
         </div>
       </section>
 
+      <!-- Desktop Resizable Divider (>= 960px) -->
+      <div id="sideResizer" class="side-resizer" role="separator" aria-orientation="vertical" aria-label="Resize side panel" aria-valuemin="300" aria-valuemax="640" aria-valuenow="336" tabindex="0"></div>
+
       <!-- Right Column: Controls, Scoreboard, Side Tabs -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
         <div class="side-toolbar">
@@ -293,6 +295,7 @@
       </div>
 
       <div id="p2pPanel" class="form-col" hidden>
+        <h4 class="p2p-lobby-title" data-text="p2pLobbyTitle">Online Lobby</h4>
         <div class="form-row">
           <label for="p2pTransportSelect" data-text="p2pTransportLabel">Transport</label>
           <select id="p2pTransportSelect" class="ctrl-select">
@@ -302,7 +305,7 @@
         </div>
         <div class="form-row">
           <button id="createRoomBtn" type="button" class="dlg-btn primary" data-text="createRoom">Create Room</button>
-          <input id="joinRoomInput" type="text" class="text-input" maxlength="4" style="max-width:110px;text-transform:uppercase" placeholder="ABCD" aria-label="Room code">
+          <input id="joinRoomInput" type="text" class="text-input room-input" maxlength="4" placeholder="ABCD" aria-label="Room code">
           <button id="joinRoomBtn" type="button" class="dlg-btn" data-text="joinRoom">Join</button>
           <button id="spectateRoomBtn" type="button" class="dlg-btn" data-text="spectateRoom">Watch</button>
         </div>
@@ -334,19 +337,6 @@
       <div class="form-row">
         <label for="ruleSkunkCheck" data-text="ruleSkunkLabel">Skunk &amp; Double Skunk badges</label>
         <input id="ruleSkunkCheck" type="checkbox" checked>
-      </div>
-      <div class="form-row">
-        <label for="feltSelect" data-text="feltLabel">Table Felt</label>
-        <select id="feltSelect" class="ctrl-select">
-          <option value="pine">Pine Green</option>
-          <option value="linen">Warm Linen</option>
-          <option value="navy">Deep Navy</option>
-          <option value="dark">Eye-Care Dark</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label for="fourColorCheck" data-text="fourColorLabel">Four-color suits</label>
-        <input id="fourColorCheck" type="checkbox">
       </div>
       <div class="form-row">
         <label for="multiEvalCheck" data-text="multiEvalLabel">Allow ◎ Eval in multiplayer</label>
@@ -414,6 +404,40 @@
       <button type="button" class="icon-btn dlg-close" data-close="helpDialog" aria-label="Close">×</button>
     </div>
     <div class="dlg-body">
+      <section class="help-section help-pref">
+        <div class="form-row">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        </div>
+        <div class="form-row">
+          <label for="feltSelect" data-text="feltLabel">Table Felt</label>
+          <select id="feltSelect" class="ctrl-select">
+            <option value="pine">Pine Green</option>
+            <option value="linen">Warm Linen</option>
+            <option value="navy">Deep Navy</option>
+            <option value="dark">Eye-Care Dark</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="fourColorCheck" data-text="fourColorLabel">Four-color suits</label>
+          <input id="fourColorCheck" type="checkbox">
+        </div>
+        <div class="shell-theme-group">
+          <span class="shell-theme-label" data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div class="shell-swatches" id="helpShellSwatches" role="radiogroup" aria-label="Background & panel eye-care tint">
+            <button type="button" class="shell-swatch active" data-swatch="warm" role="radio" aria-checked="true" aria-label="Warm Cream" title="Warm Cream" style="--sw:#f4f1e8;--sw-ring:#38574a"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" role="radio" aria-checked="false" aria-label="Soft Parchment" title="Soft Parchment" style="--sw:#ded8ca;--sw-ring:#284a3b"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" role="radio" aria-checked="false" aria-label="Forest Mist" title="Forest Mist" style="--sw:#d1ddd5;--sw-ring:#214836"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" role="radio" aria-checked="false" aria-label="Stone Gray" title="Stone Gray" style="--sw:#d7dcd9;--sw-ring:#254a3c"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" role="radio" aria-checked="false" aria-label="Pine Ink" title="Pine Ink" style="--sw:#17211d;--sw-ring:#83d4ad"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" role="radio" aria-checked="false" aria-label="Walnut Dark" title="Walnut Dark" style="--sw:#1e1b18;--sw-ring:#85d1a9"></button>
+            <label class="shell-swatch-custom" for="helpShellColor" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom background color">
+              <span class="shell-custom-dot" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </section>
       <section class="help-section">
         <p data-text="helpRules1"></p>
         <p data-text="helpRules2"></p>
